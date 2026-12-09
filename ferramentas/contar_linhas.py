@@ -1,9 +1,13 @@
 """Conta linhas não vazias por linguagem em uma pasta.
 
-Uso: python ferramentas/contar_linhas.py <pasta>
+Uso: python ferramentas/contar_linhas.py <pasta> [--json]
+
+Com --json, a saída é uma lista JSON de objetos
+{"linguagem", "arquivos", "linhas"} em vez da tabela.
 """
 import argparse
 import codecs
+import json
 import os
 import sys
 
@@ -79,17 +83,33 @@ def formatar_tabela(resultado):
     return "\n".join(saida)
 
 
+def formatar_json(resultado):
+    """Monta o JSON na mesma ordem da tabela."""
+    # ensure_ascii (padrão) escapa acentos, evitando corrupção em consoles Windows.
+    return json.dumps(
+        [
+            {"linguagem": nome, "arquivos": qtd, "linhas": linhas}
+            for nome, qtd, linhas in resultado
+        ]
+    )
+
+
 def main(argumentos=None):
     parser = argparse.ArgumentParser(description="Conta linhas por linguagem.")
     parser.add_argument("pasta", help="pasta a ser analisada")
-    pasta = parser.parse_args(argumentos).pasta
+    parser.add_argument(
+        "--json", action="store_true", help="imprime o resultado em JSON"
+    )
+    args = parser.parse_args(argumentos)
+    pasta = args.pasta
 
     # Sem esta checagem o os.walk apenas devolveria uma tabela vazia.
     if not os.path.isdir(pasta):
         print(f"Erro: pasta não encontrada: {pasta}", file=sys.stderr)
         return 2
 
-    print(formatar_tabela(contar_pasta(pasta)))
+    resultado = contar_pasta(pasta)
+    print(formatar_json(resultado) if args.json else formatar_tabela(resultado))
     return 0
 
 

@@ -23,6 +23,30 @@
       "tokens_estimados": 150000,
       "tokens_reais": 191305,
       "subidas": 0
+    },
+    {
+      "id": "2026-12-09-contador-opcao-json",
+      "titulo": "Opção --json no contador de linhas",
+      "etapa": "concluido",
+      "porte": "P",
+      "degrau": 3,
+      "criterio": "--json imprime JSON válido; tabela padrão inalterada; testes passando",
+      "risco": "Misturar avisos com o JSON (manter em stderr)",
+      "tokens_estimados": 30000,
+      "tokens_reais": 44676,
+      "subidas": 0
+    },
+    {
+      "id": "2026-12-09-melhorias-do-fluxo",
+      "titulo": "Melhorias do fluxo dos agentes",
+      "etapa": "concluido",
+      "porte": "M",
+      "degrau": 3,
+      "criterio": "Testes passando e painel sem erros com os novos elementos",
+      "risco": "Editar definicoes dos agentes e conflito de arquivos",
+      "tokens_estimados": 75000,
+      "tokens_reais": 73833,
+      "subidas": 0
     }
   ]
 }

@@ -1,5 +1,6 @@
 import contextlib
 import io
+import json
 import os
 import tempfile
 import unittest
@@ -19,10 +20,10 @@ class TesteContarLinhas(unittest.TestCase):
         with open(completo, "wb") as arquivo:
             arquivo.write(conteudo)
 
-    def executar(self, pasta):
+    def executar(self, pasta, *extras):
         saida, erro = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(saida), contextlib.redirect_stderr(erro):
-            codigo = main([pasta])
+            codigo = main([pasta, *extras])
         return codigo, saida.getvalue(), erro.getvalue()
 
     def test_conta_apenas_linhas_nao_vazias_em_ordem_decrescente(self):
@@ -57,6 +58,26 @@ class TesteContarLinhas(unittest.TestCase):
             [linha.split() for linha in saida.splitlines()],
             [["Linguagem", "Arquivos", "Linhas"], ["Python", "1", "1"]],
         )
+
+    def test_json_com_dados(self):
+        self.criar("a.py", b"x\n")
+        codigo, saida, _ = self.executar(self.pasta, "--json")
+        self.assertEqual(codigo, 0)
+        self.assertEqual(
+            json.loads(saida), [{"linguagem": "Python", "arquivos": 1, "linhas": 1}]
+        )
+
+    def test_json_pasta_vazia(self):
+        codigo, saida, _ = self.executar(self.pasta, "--json")
+        self.assertEqual(codigo, 0)
+        self.assertEqual(json.loads(saida), [])
+
+    def test_json_pasta_inexistente(self):
+        codigo, saida, _ = self.executar(
+            os.path.join(self.pasta, "nao_existe"), "--json"
+        )
+        self.assertEqual(codigo, 2)
+        self.assertEqual(saida, "")
 
     def test_pasta_inexistente(self):
         codigo, saida, erro = self.executar(os.path.join(self.pasta, "nao_existe"))

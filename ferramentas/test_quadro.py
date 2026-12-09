@@ -63,6 +63,27 @@ class TesteQuadro(unittest.TestCase):
                 self.assertNotEqual(self.rodar(*caso).returncode, 0)
                 self.assertEqual(self.arquivo.read_bytes(), antes)
 
+    def test_somar_tokens_sobre_null_valor_e_duas_somas(self):
+        self.rodar(ID, "--titulo", "Ideia")
+        self.assertIsNone(self.cartoes()[0]["tokens_reais"])
+        self.assertEqual(self.rodar(ID, "--somar-tokens", "100").returncode, 0)
+        self.assertEqual(self.cartoes()[0]["tokens_reais"], 100)
+        self.rodar(ID, "--somar-tokens", "50")
+        self.rodar(ID, "--somar-tokens", "0")
+        self.assertEqual(self.cartoes()[0]["tokens_reais"], 150)
+        self.rodar(ID, "--tokens-reais", "1000")
+        self.rodar(ID, "--somar-tokens", "5")
+        self.assertEqual(self.cartoes()[0]["tokens_reais"], 1005)
+
+    def test_somar_tokens_invalido_ou_combinado_deixa_quadro_intacto(self):
+        self.rodar(ID, "--titulo", "Ideia", "--tokens-reais", "10")
+        antes = self.arquivo.read_bytes()
+        resultado = self.rodar(ID, "--somar-tokens", "5", "--tokens-reais", "7")
+        self.assertEqual(resultado.returncode, 1)
+        self.assertIn(b"--somar-tokens", resultado.stderr)
+        self.assertNotEqual(self.rodar(ID, "--somar-tokens", "-1").returncode, 0)
+        self.assertEqual(self.arquivo.read_bytes(), antes)
+
     def test_quadro_corrompido_fica_intacto(self):
         self.arquivo.parent.mkdir()
         for conteudo in (b'{"cartoes": [', b'{"outra": 1}', b'[]', b'{"cartoes": [1]}',

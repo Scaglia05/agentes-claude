@@ -9,6 +9,7 @@ Data: AAAA-MM-DD · Porte: P / M / G · Status: rascunho | aguardando aprovaçã
 ## 2. Objetivo e critério de sucesso
 - Objetivo:
 - Pronto quando (verificável):
+- Fora do escopo (o que não será feito agora):
 
 ## 3. Possíveis erros e riscos
 | Risco | Impacto | Como evitar |
@@ -33,4 +34,5 @@ Data: AAAA-MM-DD · Porte: P / M / G · Status: rascunho | aguardando aprovaçã
 ## 7. Registro final
 - Degraus realmente usados:
 - Subidas de degrau e motivo:
-- Observações sobre a estimativa de tokens (acertou / errou para mais / para menos):
+- Observações sobre a estimativa de tokens (acertou / errou para mais / para menos; desvio em %):
+- Sugestões não aplicadas (fora do escopo):

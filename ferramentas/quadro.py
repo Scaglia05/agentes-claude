@@ -1,6 +1,9 @@
 """Cria ou atualiza um cartão em docs/planos/board.json.
 
 Uso: python ferramentas/quadro.py <id> [--titulo T] [--etapa E] [--porte P] ...
+
+--tokens-reais N|null define o consumo real; --somar-tokens N (inteiro >= 0)
+acrescenta N ao valor atual (null conta como 0). As duas opções não se combinam.
 """
 import argparse
 import json
@@ -70,7 +73,7 @@ def _ler_quadro(caminho):
     return quadro
 
 
-def atualizar(caminho, id, campos):
+def atualizar(caminho, id, campos, somar_tokens=None):
     """Aplica os campos ao cartão do id, criando-o se preciso, e devolve o cartão."""
     if not PADRAO_ID.fullmatch(id):
         raise ValueError(f"id fora do padrão AAAA-MM-DD-nome: {id}")
@@ -82,6 +85,9 @@ def atualizar(caminho, id, campos):
         cartao = {**CARTAO_VAZIO, "id": id}
         quadro["cartoes"].append(cartao)
     cartao.update(campos)
+    if somar_tokens is not None:
+        # Soma sobre o valor lido sob o mesmo acesso, para acumular consumo de várias etapas.
+        cartao["tokens_reais"] = (cartao.get("tokens_reais") or 0) + somar_tokens
     gravar_atomico(caminho, json.dumps(quadro, ensure_ascii=False, indent=2) + "\n")
     return cartao
 
@@ -128,15 +134,22 @@ def main(argumentos=None):
     parser.add_argument("--risco")
     parser.add_argument("--tokens-estimados", type=_natural)
     parser.add_argument("--tokens-reais", type=_natural_ou_nulo)
+    parser.add_argument("--somar-tokens", type=_natural)
     parser.add_argument("--subidas", type=_natural)
     parser.add_argument("--arquivo", type=Path, default=PADRAO_ARQUIVO)
     campos = vars(parser.parse_args(argumentos))
     arquivo = campos.pop("arquivo")
     identificador = campos.pop("id")
+    somar = campos.pop("somar_tokens", None)
+    # Definir e somar ao mesmo tempo é ambíguo; falha antes de tocar no quadro.
+    if somar is not None and "tokens_reais" in campos:
+        print("Erro: --somar-tokens não pode ser usado com --tokens-reais", file=sys.stderr)
+        return 1
 
     try:
-        cartao = atualizar(arquivo, identificador, campos)
-    except (OSError, ValueError) as erro:
+        cartao = atualizar(arquivo, identificador, campos, somar)
+    # TypeError: tokens_reais editado à mão como texto não pode ser somado.
+    except (OSError, ValueError, TypeError) as erro:
         print(f"Erro: {erro}", file=sys.stderr)
         return 1
     print(f"Cartão {cartao['id']}: etapa {cartao.get('etapa')}")

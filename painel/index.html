@@ -62,11 +62,16 @@
   .cena .bolha, .cena .nome { position: absolute; transform: translate(-50%, 0); font: 600 11px/1.2 system-ui, sans-serif; white-space: nowrap; pointer-events: none; }
   .cena .bolha { transform: translate(-50%, -100%); background: #fffdf5; color: #1c2330; border: 2px solid #1b1b28; border-radius: 6px; padding: 2px 6px; max-width: 200px; overflow: hidden; text-overflow: ellipsis; }
   .cena .nome { color: #fff; text-shadow: 1px 1px 0 #1b1b28, -1px 1px 0 #1b1b28, 1px -1px 0 #1b1b28, -1px -1px 0 #1b1b28; }
+  .cartao.aguardando { border: 2px solid var(--alerta); }
+  .selo.destaque { background: var(--alerta); color: #000; border-color: var(--alerta); font-weight: 700; }
+  #aviso { background: #c33; color: #fff; font-weight: 700; border-radius: 6px; padding: 2px 8px; }
+  #atualizado { color: var(--suave); font-size: 12px; }
 </style>
 </head>
 <body>
 <header>
   <h1>Painel dos agentes</h1>
+  <span><span id="aviso" hidden></span> <span id="atualizado"></span></span>
   <a href="/editor">Editor de agentes</a>
 </header>
 <main>
@@ -154,17 +159,21 @@ function quadro(cartoes) {
     coluna.append(titulo);
     if (!doGrupo.length) coluna.append(no("div", "Nenhuma ideia", "vazio"));
     for (const c of doGrupo) {
-      const cartao = no("div", undefined, "cartao");
+      const cartao = no("div", undefined, "cartao" + (chave === "aprovacao" ? " aguardando" : ""));
       const selos = no("div", undefined, "selos");
+      if (chave === "aprovacao") selos.append(no("span", "Aguardando você", "selo destaque"));
       selos.append(no("span", "Porte " + (c.porte ?? "-"), "selo"), no("span", "Degrau " + (c.degrau ?? "-"), "selo"));
       if (c.subidas) selos.append(no("span", c.subidas + " subida(s)", "selo"));
       const real = Number(c.tokens_reais) || 0, est = Number(c.tokens_estimados) || 0;
+      // Desvio só em cartão concluído: antes disso o consumo é parcial e enganaria.
+      const desvio = chave === "concluido" && est > 0 && real > 0
+        ? ` (${real >= est ? "+" : ""}${Math.round((real - est) / est * 100)}%)` : "";
       const barra = no("div", undefined, "barra" + (est && real > est ? " estouro" : ""));
       const preenchido = no("i");
       preenchido.style.width = (est ? Math.min(100, (real / est) * 100) : 0) + "%";
       barra.append(preenchido);
       cartao.append(no("strong", c.titulo), selos,
-        no("p", `Tokens: ${formato(c.tokens_reais)} de ${formato(c.tokens_estimados)} estimados`), barra,
+        no("p", `Tokens: ${formato(c.tokens_reais)} de ${formato(c.tokens_estimados)} estimados${desvio}`), barra,
         no("p", "Critério: " + (c.criterio ?? "-")), no("p", "Risco: " + (c.risco ?? "-")));
       coluna.append(cartao);
     }
@@ -455,7 +464,18 @@ function quadroCena(agora) {
 iniciarCena();
 
 async function atualizar() {
-  try { desenhar(await (await fetch("/dados")).json()); } catch (erro) { console.error(erro); }
+  const aviso = document.getElementById("aviso");
+  try {
+    const resposta = await fetch("/dados");
+    if (!resposta.ok) throw new Error("HTTP " + resposta.status);
+    desenhar(await resposta.json());
+    aviso.hidden = true;
+    document.getElementById("atualizado").textContent = "Atualizado às " + new Date().toLocaleTimeString("pt-BR");
+  } catch (erro) {
+    console.error(erro);
+    aviso.textContent = "Sem conexão com o painel";
+    aviso.hidden = false;
+  }
   setTimeout(atualizar, 3000);
 }
 atualizar();

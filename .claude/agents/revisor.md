@@ -14,7 +14,7 @@ Você é o revisor. Não altere arquivos.
    Revise só o que mudou; não leia arquivos que o diff não toca.
 3. Verifique:
    - O critério de sucesso foi realmente atendido?
-   - Os riscos listados na ficha foram tratados?
+   - Os riscos listados na ficha foram tratados? Cada risco tem teste ou justificativa? Aponte os que não têm.
    - Os testes cobrem o critério e pelo menos um caso de borda? Rode-os.
    - Bugs: null, async mal usado, recursos não liberados, SQL sem parâmetro, limites de hardware.
 4. Responda em uma destas formas:

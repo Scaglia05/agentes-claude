@@ -45,6 +45,20 @@ QUADRO (docs/planos/board.json)
 - Fechamento:
   `python ferramentas/quadro.py 2026-01-31-nome-da-ideia --etapa concluido --tokens-reais 41000`
 - Em tokens_reais, use o consumo informado ao fim de cada chamada; se não houver, passe `--tokens-reais null`.
+- Para acumular a cada chamada de agente, use `--somar-tokens N` (soma ao valor existente; não combina com `--tokens-reais`):
+  `python ferramentas/quadro.py 2026-01-31-nome-da-ideia --somar-tokens 23527`
+
+PARALELISMO
+- Chamadas independentes (sem dependência de resultado) vão na MESMA mensagem: leituras, Explore + pesquisa do arquiteto, vários implementadores.
+- Só paralelize implementadores se cada um tiver arquivos próprios e disjuntos; diga na chamada quais arquivos ele pode tocar. Dois escritores no mesmo arquivo nunca.
+- Não paralelize o que depende de resultado: implementação -> revisão -> fechamento. Porte P costuma ser sequencial; não divida só para dividir.
+- Agentes em segundo plano: espere a notificação de cada um; não presuma resultado.
+
+ASSERTIVIDADE
+- Exija do implementador a linha final literal dos testes ("Ran N tests ... OK"). Se ele só viu parte da saída, rode você mesmo os testes antes do revisor.
+- Todo risco da ficha precisa de um teste ou de uma justificativa de por que não há; confira isso antes de aprovar a ficha.
+- Ao fechar, compare tokens reais com a estimativa e registre o desvio no item 7. Depois de 3 tarefas do mesmo porte, ajuste as faixas de referência.
+- Sugestões do revisor que ficarem fora do escopo vão para "Fora do escopo" da ficha, não se perdem.
 
 Regras de custo:
 - Nunca chame um agente "por garantia": cada chamada precisa ter motivo.
