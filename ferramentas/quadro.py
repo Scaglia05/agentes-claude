@@ -12,6 +12,7 @@ import re
 import sys
 import tempfile
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 PADRAO_ARQUIVO = Path(__file__).resolve().parent.parent / "docs" / "planos" / "board.json"
@@ -28,6 +29,76 @@ CARTAO_VAZIO = {
     "criterio": None, "risco": None, "tokens_estimados": None, "tokens_reais": None,
     "subidas": 0,
 }
+
+# Menor que o timeout de 10 s do hook, para o erro ainda chegar a quem chamou.
+ESPERA_MAXIMA_S = 5
+# Uma gravação leva muito menos que isso; trava mais velha é de processo que morreu.
+TRAVA_ABANDONADA_S = 10
+
+
+def _criar_exclusivo(caminho):
+    """Cria o arquivo só se ele não existir; False se outro processo chegou antes."""
+    try:
+        os.close(os.open(caminho, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+    # No Windows, um arquivo ainda em exclusão responde com PermissionError.
+    except (FileExistsError, PermissionError):
+        return False
+    return True
+
+
+def _abandonado(caminho):
+    try:
+        return time.time() - os.path.getmtime(caminho) > TRAVA_ABANDONADA_S
+    except OSError:
+        return False  # liberado nesse meio-tempo
+
+
+def _apagar(caminho):
+    # Não propaga a falha: depois de gravar, um erro faria o chamador repetir a soma.
+    # Se não der para apagar, a trava vence sozinha pela idade.
+    for _ in range(10):
+        try:
+            os.unlink(caminho)
+            return
+        except FileNotFoundError:
+            return
+        except OSError:
+            time.sleep(0.05)
+
+
+def _remover_trava_abandonada(trava):
+    # Sem a guarda, dois processos poderiam ver a mesma trava velha e o segundo
+    # apagaria a trava nova que o primeiro acabou de criar.
+    guarda = trava + ".limpeza"
+    if not _criar_exclusivo(guarda):
+        if _abandonado(guarda):
+            _apagar(guarda)
+        return
+    try:
+        # Confere de novo já com a guarda: a trava pode ter sido trocada.
+        if _abandonado(trava):
+            _apagar(trava)
+    finally:
+        _apagar(guarda)
+
+
+@contextmanager
+def _travar(caminho):
+    """Deixa um processo por vez ler e regravar o quadro."""
+    trava = f"{caminho}.lock"
+    Path(trava).parent.mkdir(parents=True, exist_ok=True)
+    limite = time.monotonic() + ESPERA_MAXIMA_S
+    while not _criar_exclusivo(trava):
+        if _abandonado(trava):
+            _remover_trava_abandonada(trava)
+        if time.monotonic() >= limite:
+            raise TimeoutError(f"não foi possível obter a trava {trava}: quadro ocupado "
+                               "ou pasta sem permissão de escrita")
+        time.sleep(0.05)
+    try:
+        yield
+    finally:
+        _apagar(trava)
 
 
 def gravar_atomico(caminho, texto):
@@ -77,18 +148,20 @@ def atualizar(caminho, id, campos, somar_tokens=None):
     """Aplica os campos ao cartão do id, criando-o se preciso, e devolve o cartão."""
     if not PADRAO_ID.fullmatch(id):
         raise ValueError(f"id fora do padrão AAAA-MM-DD-nome: {id}")
-    quadro = _ler_quadro(caminho)
-    cartao = next((c for c in quadro["cartoes"] if c.get("id") == id), None)
-    if cartao is None:
-        if not campos.get("titulo"):
-            raise ValueError("cartão novo exige --titulo")
-        cartao = {**CARTAO_VAZIO, "id": id}
-        quadro["cartoes"].append(cartao)
-    cartao.update(campos)
-    if somar_tokens is not None:
-        # Soma sobre o valor lido sob o mesmo acesso, para acumular consumo de várias etapas.
-        cartao["tokens_reais"] = (cartao.get("tokens_reais") or 0) + somar_tokens
-    gravar_atomico(caminho, json.dumps(quadro, ensure_ascii=False, indent=2) + "\n")
+    # A trava cobre da leitura à gravação: senão uma chamada apaga o que a outra fez.
+    with _travar(caminho):
+        quadro = _ler_quadro(caminho)
+        cartao = next((c for c in quadro["cartoes"] if c.get("id") == id), None)
+        if cartao is None:
+            if not campos.get("titulo"):
+                raise ValueError("cartão novo exige --titulo")
+            cartao = {**CARTAO_VAZIO, "id": id}
+            quadro["cartoes"].append(cartao)
+        cartao.update(campos)
+        if somar_tokens is not None:
+            # Soma sobre o valor lido sob a trava, para acumular o consumo de várias etapas.
+            cartao["tokens_reais"] = (cartao.get("tokens_reais") or 0) + somar_tokens
+        gravar_atomico(caminho, json.dumps(quadro, ensure_ascii=False, indent=2) + "\n")
     return cartao
 
 

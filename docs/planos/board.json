@@ -47,6 +47,18 @@
       "tokens_estimados": 75000,
       "tokens_reais": 73833,
       "subidas": 0
+    },
+    {
+      "id": "2026-12-09-pendencias-finais",
+      "titulo": "Pendências finais",
+      "etapa": "concluido",
+      "porte": "P",
+      "degrau": 4,
+      "criterio": "Somas simultâneas exatas, balões e testes passando",
+      "risco": "Trava abandonada",
+      "tokens_estimados": 50000,
+      "tokens_reais": 78252,
+      "subidas": 0
     }
   ]
 }

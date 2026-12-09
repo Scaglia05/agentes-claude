@@ -400,6 +400,19 @@ function definirCena(lista, cartoes) {
   if (ativos.size || cartoes.some(c => c.etapa === "ficha")) ativos.add("orquestrador");
   const descricao = {};
   for (const e of lista) if (e.evento === "PreToolUse" && e.agente) descricao[e.agente] = e.descricao;
+  // Conversas: o que mudou desde a leitura anterior. Na primeira não há o que anunciar.
+  if (cena.anteriores) {
+    const agora = performance.now();
+    for (const nome of NOMES.filter(n => n !== "orquestrador")) {
+      const antes = cena.anteriores.has(nome), depois = ativos.has(nome);
+      if (depois && !antes) {
+        cena.agentes.orquestrador.anuncio = {texto: nome + ": " + (descricao[nome] || "nova tarefa"), ate: agora + 6000};
+        cena.agentes[nome].prontoAte = 0;
+      }
+      if (antes && !depois) cena.agentes[nome].prontoAte = agora + 4000;
+    }
+  }
+  cena.anteriores = new Set(ativos);
   for (const nome of NOMES) {
     const a = cena.agentes[nome];
     a.ativo = ativos.has(nome);
@@ -425,12 +438,16 @@ function quadroCena(agora) {
                                          pontoEm(cena.agentes[n].rota, cena.agentes[n].dist)[1]);
   for (const nome of ordem) {
     const a = cena.agentes[nome];
-    const alvo = (a.ativo || a.aguardando) ? a.rota.total : 0;
+    // Quem acabou fica no posto até entregar o resultado.
+    const entregando = agora < a.prontoAte;
+    const anunciando = a.anuncio && agora < a.anuncio.ate;
+    const ocupado = a.ativo || a.aguardando || entregando || anunciando;
+    const alvo = ocupado ? a.rota.total : 0;
     const antes = a.dist;
     a.dist += Math.sign(alvo - a.dist) * Math.min(Math.abs(alvo - a.dist), VELOCIDADE * dt);
     const andando = a.dist !== antes;
     const [px, py] = pontoEm(a.rota, a.dist);
-    const dormindo = a.dist === 0 && !a.ativo && !a.aguardando;
+    const dormindo = a.dist === 0 && !ocupado;
     const noPosto = a.dist === a.rota.total;
     const x = Math.round(px - 5), y = Math.round(py - 14);
     if (!dormindo) {
@@ -449,6 +466,8 @@ function quadroCena(agora) {
     let texto = "";
     if (dormindo) texto = fase ? "z Z" : "Z z";
     else if (a.aguardando && noPosto) texto = "Aguardando você";
+    else if (anunciando) texto = a.anuncio.texto;
+    else if (entregando) texto = "Pronto";
     else if (noPosto && a.ativo) texto = a.texto;
     else if (andando) texto = "...";
     if (bolha.textContent !== texto) bolha.textContent = texto;

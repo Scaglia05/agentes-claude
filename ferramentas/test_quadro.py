@@ -1,7 +1,9 @@
 import json
+import os
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -10,6 +12,19 @@ import quadro
 
 SCRIPT = Path(__file__).resolve().parent / "quadro.py"
 ID = "2026-12-09-ideia-de-teste"
+
+# Alarga a janela entre ler e gravar: sem isso os processos mal se sobrepõem e o
+# teste de concorrência passaria mesmo sem trava.
+LEITURA_LENTA = """
+import sys, time, quadro
+original = quadro._ler_quadro
+def lenta(caminho):
+    lido = original(caminho)
+    time.sleep(0.1)
+    return lido
+quadro._ler_quadro = lenta
+sys.exit(quadro.main(sys.argv[1:]))
+"""
 
 
 class TesteQuadro(unittest.TestCase):
@@ -25,6 +40,61 @@ class TesteQuadro(unittest.TestCase):
 
     def cartoes(self):
         return json.loads(self.arquivo.read_text(encoding="utf-8"))["cartoes"]
+
+    def envelhecer(self, trava):
+        """Cria uma trava com data antiga, como a deixada por um processo morto."""
+        trava.touch()
+        antes = time.time() - quadro.TRAVA_ABANDONADA_S - 1
+        os.utime(trava, (antes, antes))
+
+    def sobras(self):
+        """Arquivos da pasta além do quadro: travas e temporários."""
+        return sorted(p.name for p in self.arquivo.parent.iterdir() if p != self.arquivo)
+
+    def test_somas_simultaneas_chegam_ao_total_exato(self):
+        self.rodar(ID, "--titulo", "Ideia")
+        # Potências de dois: se alguma soma se perder, o total mostra qual.
+        processos = [subprocess.Popen(
+            [sys.executable, "-c", LEITURA_LENTA, ID, "--somar-tokens", str(2 ** i),
+             "--arquivo", str(self.arquivo)],
+            cwd=SCRIPT.parent, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            for i in range(8)]
+        for processo in processos:
+            erro = processo.communicate(timeout=60)[1]
+            self.assertEqual(processo.returncode, 0, erro)
+        self.assertEqual(self.cartoes()[0]["tokens_reais"], 255)
+        self.assertEqual(self.sobras(), [])
+
+    def test_trava_abandonada_nao_impede_a_atualizacao(self):
+        self.rodar(ID, "--titulo", "Ideia")
+        trava = self.arquivo.with_name("board.json.lock")
+        guarda = self.arquivo.with_name("board.json.lock.limpeza")
+        # Segundo caso: o processo morreu também no meio da limpeza.
+        for travas in ([trava], [trava, guarda]):
+            with self.subTest(travas=[t.name for t in travas]):
+                for sobra in travas:
+                    self.envelhecer(sobra)
+                resultado = self.rodar(ID, "--somar-tokens", "5")
+                self.assertEqual(resultado.returncode, 0, resultado.stderr)
+                self.assertEqual(self.sobras(), [])
+        self.assertEqual(self.cartoes()[0]["tokens_reais"], 10)
+
+    def test_trava_em_uso_faz_desistir_sem_alterar_nada(self):
+        self.rodar(ID, "--titulo", "Ideia")
+        antes = self.arquivo.read_bytes()
+        trava = self.arquivo.with_name("board.json.lock")
+        trava.touch()
+        with mock.patch("quadro.ESPERA_MAXIMA_S", 0.2):
+            with self.assertRaisesRegex(TimeoutError, "board.json.lock"):
+                quadro.atualizar(self.arquivo, ID, {"etapa": "revisao"})
+        self.assertEqual(self.arquivo.read_bytes(), antes)
+        # A trava é de outro processo e precisa continuar lá.
+        self.assertTrue(trava.exists())
+
+    def test_erro_durante_a_atualizacao_libera_a_trava(self):
+        self.rodar(ID, "--titulo", "Ideia")
+        self.assertEqual(self.rodar("2026-12-09-sem-titulo").returncode, 1)
+        self.assertEqual(self.sobras(), [])
 
     def test_cria_cartao_em_arquivo_inexistente(self):
         self.assertEqual(self.rodar(ID, "--titulo", "Ideia").returncode, 0)

@@ -98,9 +98,8 @@ python -m unittest discover -s painel
 - Em sessões com worktree, o log é gravado na pasta principal do projeto, não na do worktree.
 - As faixas de tokens (P até 50 mil, M até 250 mil) são grosseiras: foram ajustadas com apenas três medições dos subagentes: 41 mil e 45 mil (porte P) e 191 mil (porte M).
 - Reinstalar não atualiza arquivos já instalados, e não há desinstalador.
-- `quadro.py` não trava o arquivo: chamadas simultâneas podem perder uma atualização.
 - A preservação de permissões no Linux e no macOS não foi testada.
-- A cena em pixel art foi conferida visualmente em um navegador, com estados simulados; os balões de conversa entre agentes (um agente entregando a tarefa ao outro) não existem.
+- A cena em pixel art foi conferida visualmente em um navegador, com estados simulados; quando um agente começa, o orquestrador anuncia a tarefa em um balão e, ao terminar, o agente mostra "Pronto".
 
 ## Referência
 
