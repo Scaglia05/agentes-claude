@@ -40,7 +40,7 @@ Salve em `docs/planos/AAAA-MM-DD-nome-da-ideia.md`:
 3. **Possíveis erros e riscos** — o que pode quebrar, dados afetados, casos de borda.
 4. **Testes** — quais testes provam o critério de sucesso (comando para rodar, entradas e saídas esperadas).
 5. **Consumo aproximado de tokens** — porte (P/M/G), arquivos a ler, chamadas de agente previstas e faixa estimada.
-   Use como referência grosseira: P < 30 mil, M 30-150 mil, G > 150 mil tokens.
+   Use como referência grosseira: P < 50 mil, M 50-250 mil, G > 250 mil tokens (somando os subagentes).
    Deixe claro que é estimativa.
 6. **Escolha de modelo/effort por etapa** — degrau escolhido, por quê, e qual opção mais barata foi descartada e por quê.
 7. **Registro final** (preencher ao terminar) — degraus realmente usados, subidas de degrau e motivo.

@@ -23,7 +23,7 @@ Data: AAAA-MM-DD · Porte: P / M / G · Status: rascunho | aguardando aprovaçã
 ## 5. Consumo aproximado de tokens (estimativa)
 - Arquivos a ler:
 - Chamadas de agente previstas:
-- Faixa estimada: P < 30 mil · M 30-150 mil · G > 150 mil
+- Faixa estimada: P < 50 mil · M 50-250 mil · G > 250 mil
 
 ## 6. Modelo/effort por etapa
 | Etapa | Agente | Degrau (modelo/effort) | Por quê | Opção mais barata descartada e motivo |

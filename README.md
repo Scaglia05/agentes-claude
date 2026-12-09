@@ -52,9 +52,23 @@ python ferramentas/instalar.py C:\caminho\do\projeto --simular
 python ferramentas/instalar.py C:\caminho\do\projeto
 ```
 
-O instalador não apaga nem substitui arquivos do projeto: acrescenta as regras ao `CLAUDE.md` entre marcadores, mescla o `settings.json` e avisa sobre os conflitos. Se as regras já tiverem sido copiadas à mão, sem os marcadores, remova-as antes para não duplicar.
+O instalador não apaga nem substitui arquivos do projeto: acrescenta as regras ao `CLAUDE.md` entre marcadores, mescla o `settings.json` e avisa sobre os conflitos.
 
 O quadro é atualizado por `python ferramentas/quadro.py <id> --etapa <etapa>` (opções em `--help`).
+
+## Como usar os agentes
+
+Não há comandos especiais: abra uma sessão na raiz do projeto e descreva a ideia em linguagem natural.
+
+| Para | Escreva |
+|---|---|
+| Começar | "Quero que o contador de linhas aceite a opção --json" |
+| Aprovar a ficha | "Aprovado" |
+| Pedir ajuste | "Mude o critério de sucesso para ..." |
+| Dispensar a aprovação em tarefas pequenas | "Se for porte P, pode seguir sem aprovação" |
+| Chamar um agente específico | "Use o revisor nas mudanças atuais" |
+
+O orquestrador faz até três perguntas, grava a ficha, para e espera a aprovação; depois delega a implementação e a revisão e atualiza o quadro. Após duas subidas de degrau sem sucesso, ele pergunta como seguir. Para mudanças de uma linha, é mais barato pedir diretamente.
 
 ## Painel
 
@@ -79,10 +93,10 @@ python -m unittest discover -s painel
 ## Situação e limitações
 
 - Arquiteto, implementador e revisor foram testados; o orquestrador como agente padrão ainda não.
-- As faixas de tokens são estimativas grosseiras e ficaram abaixo do consumo real nos subagentes: 41 mil no exemplo de porte P (previsto até 30 mil) e 191 mil na tarefa de porte M (previsto até 150 mil).
+- As faixas de tokens (P até 50 mil, M até 250 mil) são grosseiras: foram ajustadas com apenas duas medições, de 41 mil (porte P) e 191 mil (porte M), somando os subagentes.
 - Reinstalar não atualiza arquivos já instalados, e não há desinstalador.
 - `quadro.py` não trava o arquivo: chamadas simultâneas podem perder uma atualização.
-- Casos raros não tratados pelo instalador: chaves repetidas ou números fora do limite no `settings.json` e preservação de permissões no Linux e no macOS.
+- A preservação de permissões no Linux e no macOS não foi testada.
 - A interface em formato de fazenda não foi implementada.
 
 ## Referência

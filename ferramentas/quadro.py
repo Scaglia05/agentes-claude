@@ -37,6 +37,10 @@ def gravar_atomico(caminho, texto):
         # Em bytes, para que as quebras de linha do texto não sejam convertidas.
         with os.fdopen(descritor, "wb") as arquivo:
             arquivo.write(texto.encode("utf-8"))
+        # O temporário nasce 0600; fora do Windows isso restringiria o arquivo final.
+        if os.name == "posix":
+            modo = caminho.stat().st_mode & 0o777 if caminho.exists() else 0o644
+            os.chmod(temporario, modo)
         # No Windows a troca falha enquanto o painel ou o antivírus lê o destino.
         for tentativa in range(3):
             try:

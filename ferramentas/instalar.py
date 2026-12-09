@@ -4,6 +4,7 @@ Uso: python ferramentas/instalar.py <destino> [--simular]
 """
 import argparse
 import json
+import math
 import os
 import sys
 from collections import namedtuple
@@ -93,6 +94,10 @@ def _instalar_regras(destino, fonte, simular):
             return Acao("conflito", REGRAS, "não está em UTF-8; regras não acrescentadas")
         if MARCA_INICIO in texto:
             return Acao("manter", REGRAS)
+        # Regras copiadas à mão não têm marcadores; o título as identifica.
+        titulo = fonte.decode("utf-8-sig").splitlines()[0]
+        if titulo in texto.lstrip("﻿").splitlines():
+            return Acao("aviso", REGRAS, "as regras já estão no arquivo, sem marcadores; nada acrescentado")
         tipo = "acrescentar"
         quebra = "\r\n" if "\r\n" in texto else "\n"
 
@@ -126,7 +131,21 @@ def _equivalente(existente, novo):
 
 def _ler_ajustes(atual, eventos):
     """Interpreta o settings.json do destino; ValueError se não der para mesclar."""
-    ajustes = json.loads(atual.decode("utf-8-sig"))
+
+    # A regravação perderia chaves repetidas e geraria "Infinity", que não é JSON.
+    def sem_repetidas(pares):
+        if len(dict(pares)) != len(pares):
+            raise ValueError("há chaves repetidas")
+        return dict(pares)
+
+    def finito(texto):
+        numero = float(texto)
+        if not math.isfinite(numero):
+            raise ValueError(f"número fora do limite: {texto}")
+        return numero
+
+    ajustes = json.loads(atual.decode("utf-8-sig"), object_pairs_hook=sem_repetidas,
+                         parse_float=finito, parse_constant=finito)
     if not isinstance(ajustes, dict):
         raise ValueError("o conteúdo não é um objeto")
     hooks = ajustes.get("hooks", {})

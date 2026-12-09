@@ -60,6 +60,19 @@ class TesteInstalar(unittest.TestCase):
         self.assertEqual(regras.count(INICIO), 1)
         self.assertEqual(regras.count(instalar.MARCA_FIM.encode()), 1)
 
+    def test_ajustes_que_perderiam_dados_nao_sao_regravados(self):
+        for conteudo in (b'{"model": "a", "model": "b"}', b'{"x": 1e400}', b'{"x": NaN}'):
+            with self.subTest(conteudo=conteudo):
+                self.escrever(".claude/settings.json", conteudo)
+                self.assertIn("conflito", self.rodar()[1])
+                self.assertEqual(self.ler(".claude/settings.json"), conteudo)
+
+    def test_regras_copiadas_a_mao_nao_sao_duplicadas(self):
+        conteudo = (ORIGEM / "CLAUDE.md").read_bytes()
+        self.escrever("CLAUDE.md", b"# Meu projeto\n\n" + conteudo)
+        self.rodar()
+        self.assertEqual(self.ler("CLAUDE.md"), b"# Meu projeto\n\n" + conteudo)
+
     def test_segunda_execucao_nao_muda_nada(self):
         self.rodar()
         antes = self.retrato()
