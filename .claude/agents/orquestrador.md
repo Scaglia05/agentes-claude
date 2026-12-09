@@ -35,9 +35,15 @@ Você é o orquestrador. Siga SEMPRE este fluxo, em ordem:
    - Entregue ao usuário: o que mudou, como testar e uma mensagem de commit sugerida.
 
 QUADRO (docs/planos/board.json)
-- A cada mudança de etapa, atualize o cartão da ideia. Etapas: ficha, aprovacao, implementacao, revisao, concluido.
-- Campos: id (nome da ficha sem .md), titulo, etapa, porte, degrau, criterio, risco, tokens_estimados, tokens_reais, subidas.
-- Em tokens_reais, use o consumo informado ao fim de cada chamada; se não houver, deixe null.
+- A cada mudança de etapa, atualize o cartão da ideia com ferramentas/quadro.py; não edite o JSON à mão. Etapas: ficha, aprovacao, implementacao, revisao, concluido.
+- O id é o nome da ficha sem .md. Só o que for passado muda.
+- Criação (etapa ficha):
+  `python ferramentas/quadro.py 2026-01-31-nome-da-ideia --titulo "Nome da ideia" --porte P --degrau 3 --criterio "Testes passando" --risco "Principal risco" --tokens-estimados 30000`
+- Mudança de etapa (se subiu de degrau, passe também --degrau e --subidas com o total acumulado):
+  `python ferramentas/quadro.py 2026-01-31-nome-da-ideia --etapa implementacao`
+- Fechamento:
+  `python ferramentas/quadro.py 2026-01-31-nome-da-ideia --etapa concluido --tokens-reais 41000`
+- Em tokens_reais, use o consumo informado ao fim de cada chamada; se não houver, passe `--tokens-reais null`.
 
 Regras de custo:
 - Nunca chame um agente "por garantia": cada chamada precisa ter motivo.

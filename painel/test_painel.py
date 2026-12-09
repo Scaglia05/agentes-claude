@@ -3,10 +3,14 @@ import os
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
+import urllib.error
+import urllib.request
+from http.server import ThreadingHTTPServer
 from pathlib import Path
 
-from servidor import ler_dados
+from servidor import Painel, ler_dados
 
 GANCHO = Path(__file__).resolve().parent.parent / ".claude" / "hooks" / "registrar.py"
 
@@ -36,6 +40,32 @@ class TestePainel(unittest.TestCase):
             self.assertEqual(ler_dados(planos), {"cartoes": [], "eventos": []})
             (planos / "log.jsonl").write_text('{"evento":"SubagentStart"}\n{"eve', encoding="utf-8")
             self.assertEqual(len(ler_dados(planos)["eventos"]), 1)
+
+
+class TesteRotas(unittest.TestCase):
+    def setUp(self):
+        # Porta 0: o sistema escolhe uma livre, sem conflitar com um painel aberto.
+        servidor = ThreadingHTTPServer(("127.0.0.1", 0), Painel)
+        threading.Thread(target=servidor.serve_forever, daemon=True).start()
+        self.addCleanup(servidor.server_close)
+        self.addCleanup(servidor.shutdown)
+        self.base = f"http://127.0.0.1:{servidor.server_address[1]}"
+        # Sem proxy: variáveis de ambiente não podem desviar o acesso local.
+        self.abrir = urllib.request.build_opener(urllib.request.ProxyHandler({})).open
+
+    def test_editor_responde_html(self):
+        with self.abrir(self.base + "/editor", timeout=5) as resposta:
+            self.assertEqual(resposta.status, 200)
+            self.assertEqual(resposta.headers.get_content_type(), "text/html")
+            self.assertIn('id="formulario"', resposta.read().decode("utf-8"))
+
+    def test_rota_desconhecida(self):
+        for caminho in ("/nada", "/editor.html", "/../CLAUDE.md"):
+            with self.subTest(caminho=caminho):
+                with self.assertRaises(urllib.error.HTTPError) as contexto:
+                    self.abrir(self.base + caminho, timeout=5)
+                self.assertEqual(contexto.exception.code, 404)
+                contexto.exception.close()
 
 
 if __name__ == "__main__":

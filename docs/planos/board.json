@@ -11,6 +11,18 @@
       "tokens_estimados": 30000,
       "tokens_reais": 41132,
       "subidas": 0
+    },
+    {
+      "id": "2026-12-09-base-completa",
+      "titulo": "Base completa",
+      "etapa": "concluido",
+      "porte": "M",
+      "degrau": 6,
+      "criterio": "Instalador, quadro e editor com testes passando",
+      "risco": "Instalador alterar dados do projeto destino",
+      "tokens_estimados": 150000,
+      "tokens_reais": 191305,
+      "subidas": 0
     }
   ]
 }

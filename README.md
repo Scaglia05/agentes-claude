@@ -45,7 +45,16 @@ cd agentes-claude
 claude
 ```
 
-Para usar em outro projeto, copie `CLAUDE.md`, `.claude/` e `docs/planos/` para a raiz. Se já existir um `CLAUDE.md`, acrescente o conteúdo ao final.
+Para instalar o time em outro projeto, simule primeiro e depois execute:
+
+```
+python ferramentas/instalar.py C:\caminho\do\projeto --simular
+python ferramentas/instalar.py C:\caminho\do\projeto
+```
+
+O instalador não apaga nem substitui arquivos do projeto: acrescenta as regras ao `CLAUDE.md` entre marcadores, mescla o `settings.json` e avisa sobre os conflitos. Se as regras já tiverem sido copiadas à mão, sem os marcadores, remova-as antes para não duplicar.
+
+O quadro é atualizado por `python ferramentas/quadro.py <id> --etapa <etapa>` (opções em `--help`).
 
 ## Painel
 
@@ -55,7 +64,7 @@ Requer Python 3.11 (versão testada), sem dependências externas.
 python painel/servidor.py
 ```
 
-Abra `http://127.0.0.1:8765`. O quadro vem de `docs/planos/board.json`, mantido pelo orquestrador. Os eventos vêm de `docs/planos/log.jsonl`, gravado pelos hooks de `.claude/hooks/registrar.py` (apenas tipo do agente, descrição curta e horário; o prompt não é gravado). O log não é versionado.
+Abra `http://127.0.0.1:8765`. Em `/editor`, um formulário gera o texto de um agente e do `settings.json` para copiar, sem gravar no disco. O quadro vem de `docs/planos/board.json`, mantido pelo orquestrador. Os eventos vêm de `docs/planos/log.jsonl`, gravado pelos hooks de `.claude/hooks/registrar.py` (apenas tipo do agente, descrição curta e horário; o prompt não é gravado). O log não é versionado.
 
 ## Exemplo e testes
 
@@ -69,8 +78,11 @@ python -m unittest discover -s painel
 
 ## Situação e limitações
 
-- Implementador e revisor foram testados; o orquestrador como agente padrão e o arquiteto ainda não.
-- As faixas de tokens são estimativas grosseiras: a tarefa de exemplo, de porte P, consumiu 41 mil tokens nos dois subagentes, acima dos 30 mil previstos.
+- Arquiteto, implementador e revisor foram testados; o orquestrador como agente padrão ainda não.
+- As faixas de tokens são estimativas grosseiras e ficaram abaixo do consumo real nos subagentes: 41 mil no exemplo de porte P (previsto até 30 mil) e 191 mil na tarefa de porte M (previsto até 150 mil).
+- Reinstalar não atualiza arquivos já instalados, e não há desinstalador.
+- `quadro.py` não trava o arquivo: chamadas simultâneas podem perder uma atualização.
+- Casos raros não tratados pelo instalador: chaves repetidas ou números fora do limite no `settings.json` e preservação de permissões no Linux e no macOS.
 - A interface em formato de fazenda não foi implementada.
 
 ## Referência

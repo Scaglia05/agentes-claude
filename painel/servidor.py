@@ -32,6 +32,8 @@ class Painel(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/":
             self._responder("text/html", (PASTA / "index.html").read_bytes())
+        elif self.path == "/editor":
+            self._responder("text/html", (PASTA / "editor.html").read_bytes())
         elif self.path == "/dados":
             self._responder("application/json", json.dumps(ler_dados()).encode("utf-8"))
         else:

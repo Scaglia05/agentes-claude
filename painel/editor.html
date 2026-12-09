@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editor de agentes</title>
+<!-- Ícone vazio: evita que o navegador peça /favicon.ico ao servidor. -->
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: light dark; --borda: #8884; }
+  body { font: 14px/1.4 system-ui, sans-serif; margin: 24px; max-width: 820px; }
+  h1 { font-size: 20px; } h2 { font-size: 13px; text-transform: uppercase; margin: 24px 0 8px; }
+  label { display: block; margin-bottom: 10px; }
+  input[type=text], textarea { display: block; width: 100%; box-sizing: border-box; font: inherit; }
+  textarea { font-family: ui-monospace, monospace; }
+  fieldset { border: 1px solid var(--borda); border-radius: 8px; margin: 0 0 10px; }
+  fieldset label { display: inline-block; margin: 0 12px 4px 0; }
+  .erro { color: #c33; font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>Editor de agentes</h1>
+<p><a href="/">Voltar ao painel</a>. Nada é gravado: copie o texto gerado para os arquivos do projeto.</p>
+
+<form id="formulario" autocomplete="off">
+  <label>Nome (name)
+    <input type="text" id="nome" placeholder="documentador"></label>
+  <label>Descrição (description): quando o agente deve ser chamado
+    <input type="text" id="descricao"></label>
+  <fieldset id="ferramentas">
+    <legend>Ferramentas (nenhuma marcada = herda todas)</legend>
+  </fieldset>
+  <label>Modelo (model)
+    <select id="modelo">
+      <option>haiku</option><option selected>sonnet</option><option>opus</option><option>inherit</option>
+    </select></label>
+  <label>Esforço (effort); xhigh e max só com opus
+    <select id="esforco">
+      <option>low</option><option selected>medium</option><option>high</option><option>xhigh</option><option>max</option>
+    </select></label>
+  <label>Cor (color)
+    <select id="cor">
+      <option>red</option><option selected>blue</option><option>green</option><option>yellow</option>
+      <option>purple</option><option>orange</option><option>pink</option><option>cyan</option>
+    </select></label>
+  <label>Instruções do agente (corpo)
+    <textarea id="corpo" rows="8"></textarea></label>
+  <label><input type="checkbox" id="ganchos" checked> Incluir no settings.json os hooks de registrar.py</label>
+</form>
+
+<p id="erro" class="erro" role="alert"></p>
+
+<h2 id="titulo-agente">Arquivo do agente</h2>
+<textarea id="saida-agente" rows="14" readonly></textarea>
+<button type="button" data-copiar="saida-agente">Copiar</button>
+
+<h2>.claude/settings.json</h2>
+<p>Se o projeto já tem esse arquivo, acrescente as chaves; não o substitua.</p>
+<textarea id="saida-ajustes" rows="14" readonly></textarea>
+<button type="button" data-copiar="saida-ajustes">Copiar</button>
+<p id="nota"></p>
+
+<script>
+const FERRAMENTAS = ["Read", "Grep", "Glob", "Edit", "Write", "Bash", "WebSearch", "WebFetch", "Agent"];
+const campo = id => document.getElementById(id);
+
+for (const nome of FERRAMENTAS) {
+  const rotulo = document.createElement("label");
+  const caixa = document.createElement("input");
+  caixa.type = "checkbox";
+  caixa.value = nome;
+  rotulo.append(caixa, " " + nome);
+  campo("ferramentas").append(rotulo);
+}
+
+// Texto simples só quando não há como o YAML ler outra coisa; no resto, string JSON,
+// que também é um texto entre aspas válido em YAML.
+function escalar(texto) {
+  const simples = /^\p{L}[\p{L}\p{N} .,;()\/_+!?-]*$/u.test(texto)
+    && !/^(true|false|null|yes|no|on|off|y|n)$/i.test(texto);
+  return simples ? texto : JSON.stringify(texto);
+}
+
+function ajustarEsforco() {
+  const semExtra = campo("modelo").value !== "opus";
+  for (const opcao of campo("esforco").options) {
+    if (opcao.value === "xhigh" || opcao.value === "max") opcao.disabled = semExtra;
+  }
+  // Regra da escada: sem suporte ao nível pedido, usa high.
+  if (campo("esforco").selectedOptions[0].disabled) campo("esforco").value = "high";
+}
+
+function montarAgente(nome, descricao) {
+  const marcadas = [...campo("ferramentas").querySelectorAll("input:checked")].map(c => c.value);
+  const linhas = ["---", "name: " + escalar(nome), "description: " + escalar(descricao)];
+  if (marcadas.length) linhas.push("tools: " + marcadas.join(", "));
+  linhas.push("model: " + campo("modelo").value,
+    "effort: " + campo("esforco").value,
+    "color: " + campo("cor").value,
+    "---", campo("corpo").value.trim());
+  return linhas.join("\n") + "\n";
+}
+
+function montarAjustes(nome) {
+  const ajustes = {agent: nome};
+  // effortLevel não aceita "max"; no frontmatter do agente ele continua valendo.
+  if (campo("esforco").value !== "max") ajustes.effortLevel = campo("esforco").value;
+  if (campo("ganchos").checked) {
+    const grupo = () => ({hooks: [{type: "command", command: "python",
+      args: ["${CLAUDE_PROJECT_DIR}/.claude/hooks/registrar.py"], timeout: 10}]});
+    ajustes.hooks = {
+      PreToolUse: [{matcher: "Agent", ...grupo()}],
+      SubagentStart: [grupo()],
+      SubagentStop: [grupo()],
+    };
+  }
+  return JSON.stringify(ajustes, null, 2) + "\n";
+}
+
+function gerar() {
+  ajustarEsforco();
+  const nome = campo("nome").value;
+  // Frontmatter em uma linha: quebras e caracteres de controle viram um espaço.
+  const descricao = campo("descricao").value.replace(/[\s\u0000-\u001f\u007f-\u009f]+/g, " ").trim();
+  let erro = "";
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(nome)) {
+    erro = "Nome inválido: use letras minúsculas, números e hífen, sem começar por hífen.";
+  } else if (!descricao) {
+    erro = "Informe a descrição.";
+  }
+  // Somente textContent e value: o texto digitado nunca é interpretado como HTML.
+  campo("erro").textContent = erro;
+  campo("saida-agente").value = erro ? "" : montarAgente(nome, descricao);
+  campo("saida-ajustes").value = erro ? "" : montarAjustes(nome);
+  campo("titulo-agente").textContent = erro ? "Arquivo do agente" : ".claude/agents/" + nome + ".md";
+  campo("nota").textContent = !erro && campo("esforco").value === "max"
+    ? "effortLevel foi omitido: o settings.json não aceita max."
+    : "";
+}
+
+// Enter em um campo enviaria o formulário e sairia da página.
+campo("formulario").addEventListener("submit", e => e.preventDefault());
+campo("formulario").addEventListener("input", gerar);
+campo("formulario").addEventListener("change", gerar);
+
+for (const botao of document.querySelectorAll("[data-copiar]")) {
+  botao.addEventListener("click", async () => {
+    const area = campo(botao.dataset.copiar);
+    if (!area.value) return;
+    try {
+      await navigator.clipboard.writeText(area.value);
+      botao.textContent = "Copiado";
+    } catch (falha) {
+      // Sem permissão de área de transferência, deixa o texto selecionado.
+      area.select();
+      botao.textContent = "Selecionado: use Ctrl+C";
+    }
+    setTimeout(() => { botao.textContent = "Copiar"; }, 2000);
+  });
+}
+gerar();
+</script>
+</body>
+</html>
