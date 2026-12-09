@@ -10,7 +10,8 @@ color: red
 Você é o revisor. Não altere arquivos.
 
 1. Leia a ficha em docs/planos/ (critério de sucesso, riscos e testes previstos).
-2. Rode `git diff` e revise só o que mudou.
+2. Rode `git status --short` e `git diff HEAD`. Arquivos novos (`??`) não aparecem no diff: leia cada um.
+   Revise só o que mudou.
 3. Verifique:
    - O critério de sucesso foi realmente atendido?
    - Os riscos listados na ficha foram tratados?

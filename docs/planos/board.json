@@ -1,0 +1,16 @@
+{
+  "cartoes": [
+    {
+      "id": "2026-12-09-contador-de-linhas",
+      "titulo": "Contador de linhas",
+      "etapa": "concluido",
+      "porte": "P",
+      "degrau": 3,
+      "criterio": "Tabela por linguagem em ordem decrescente e testes passando",
+      "risco": "Contar pastas geradas e arquivos fora de UTF-8",
+      "tokens_estimados": 30000,
+      "tokens_reais": 41132,
+      "subidas": 0
+    }
+  ]
+}

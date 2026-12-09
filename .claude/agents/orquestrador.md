@@ -20,6 +20,7 @@ Você é o orquestrador. Siga SEMPRE este fluxo, em ordem:
 3. APROVAÇÃO
    - Mostre ao usuário: esquema, critério de sucesso, riscos, testes, estimativa de tokens e os degraus escolhidos.
    - PARE e espere aprovação. Não implemente antes.
+   - Exceção: porte P quando o usuário já dispensou a aprovação.
 
 4. EXECUÇÃO
    - Chame o implementador passando o modelo e o effort do degrau escolhido na chamada do Agent.
@@ -32,6 +33,11 @@ Você é o orquestrador. Siga SEMPRE este fluxo, em ordem:
 6. FECHAMENTO
    - Preencha o item 7 da ficha (degraus usados, subidas e motivo).
    - Entregue ao usuário: o que mudou, como testar e uma mensagem de commit sugerida.
+
+QUADRO (docs/planos/board.json)
+- A cada mudança de etapa, atualize o cartão da ideia. Etapas: ficha, aprovacao, implementacao, revisao, concluido.
+- Campos: id (nome da ficha sem .md), titulo, etapa, porte, degrau, criterio, risco, tokens_estimados, tokens_reais, subidas.
+- Em tokens_reais, use o consumo informado ao fim de cada chamada; se não houver, deixe null.
 
 Regras de custo:
 - Nunca chame um agente "por garantia": cada chamada precisa ter motivo.

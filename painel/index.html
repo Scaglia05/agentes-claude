@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel dos agentes</title>
+<style>
+  :root { color-scheme: light dark; --borda: #8884; }
+  body { font: 14px/1.4 system-ui, sans-serif; margin: 24px; }
+  h1 { font-size: 20px; } h2 { font-size: 13px; text-transform: uppercase; margin: 0 0 8px; }
+  .linha { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .caixa, .cartao { border: 1px solid var(--borda); border-radius: 8px; padding: 10px; }
+  .coluna { flex: 1 1 180px; }
+  .cartao { margin-bottom: 8px; }
+  .ativo { border-color: #2a2; font-weight: 600; }
+  small { display: block; opacity: .75; }
+</style>
+</head>
+<body>
+<h1>Painel dos agentes</h1>
+<div class="linha" id="metricas"></div>
+<div class="linha" id="agentes"></div>
+<div class="linha" id="quadro"></div>
+<h2>Últimos eventos</h2>
+<ul id="eventos"></ul>
+<script>
+const ETAPAS = {ficha: "Ficha", aprovacao: "Aprovação", implementacao: "Implementação", revisao: "Revisão", concluido: "Concluído"};
+const AGENTES = ["orquestrador", "arquiteto", "implementador", "revisor"];
+
+// textContent em tudo: o conteúdo vem de arquivos escritos durante o trabalho.
+function no(tag, texto, classe) {
+  const e = document.createElement(tag);
+  if (texto !== undefined) e.textContent = texto;
+  if (classe) e.className = classe;
+  return e;
+}
+
+function desenhar({cartoes, eventos}) {
+  const soma = campo => cartoes.reduce((t, c) => t + (Number(c[campo]) || 0), 0);
+  document.getElementById("metricas").replaceChildren(...[
+    ["Em andamento", cartoes.filter(c => c.etapa !== "concluido").length],
+    ["Aguardando você", cartoes.filter(c => c.etapa === "aprovacao").length],
+    ["Tokens reais / estimados", soma("tokens_reais") + " / " + soma("tokens_estimados")],
+    ["Subidas de degrau", soma("subidas")],
+  ].map(([nome, valor]) => no("div", nome + ": " + valor, "caixa")));
+
+  // Um agente está ativo se o último evento dele (por id) foi o início.
+  const abertos = new Map();
+  for (const e of eventos) {
+    if (e.evento === "SubagentStart") abertos.set(e.id, e.agente);
+    if (e.evento === "SubagentStop") abertos.delete(e.id);
+  }
+  const ativos = new Set(abertos.values());
+  document.getElementById("agentes").replaceChildren(...AGENTES.map(a =>
+    no("div", a + (ativos.has(a) ? " (ativo)" : " (ocioso)"), "caixa" + (ativos.has(a) ? " ativo" : ""))));
+
+  document.getElementById("quadro").replaceChildren(...Object.entries(ETAPAS).map(([chave, nome]) => {
+    const coluna = no("section", undefined, "coluna");
+    coluna.append(no("h2", nome));
+    for (const c of cartoes.filter(c => c.etapa === chave)) {
+      const cartao = no("div", undefined, "cartao");
+      cartao.append(no("strong", c.titulo),
+        no("small", `Porte ${c.porte ?? "-"} · degrau ${c.degrau ?? "-"}`),
+        no("small", `Tokens: ${c.tokens_reais ?? "-"} / ${c.tokens_estimados ?? "-"}`),
+        no("small", "Critério: " + (c.criterio ?? "-")),
+        no("small", "Risco: " + (c.risco ?? "-")));
+      coluna.append(cartao);
+    }
+    return coluna;
+  }));
+
+  document.getElementById("eventos").replaceChildren(...eventos.slice(-15).reverse().map(e =>
+    no("li", [e.quando, e.evento, e.agente, e.descricao].filter(Boolean).join(" · "))));
+}
+
+async function atualizar() {
+  try { desenhar(await (await fetch("/dados")).json()); } catch (erro) { console.error(erro); }
+  setTimeout(atualizar, 3000);
+}
+atualizar();
+</script>
+</body>
+</html>

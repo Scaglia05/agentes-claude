@@ -47,11 +47,31 @@ claude
 
 Para usar em outro projeto, copie `CLAUDE.md`, `.claude/` e `docs/planos/` para a raiz. Se já existir um `CLAUDE.md`, acrescente o conteúdo ao final.
 
+## Painel
+
+Requer Python 3.11 (versão testada), sem dependências externas.
+
+```
+python painel/servidor.py
+```
+
+Abra `http://127.0.0.1:8765`. O quadro vem de `docs/planos/board.json`, mantido pelo orquestrador. Os eventos vêm de `docs/planos/log.jsonl`, gravado pelos hooks de `.claude/hooks/registrar.py` (apenas tipo do agente, descrição curta e horário; o prompt não é gravado). O log não é versionado.
+
+## Exemplo e testes
+
+A ficha `docs/planos/2026-12-09-contador-de-linhas.md` registra a primeira execução do implementador e do revisor.
+
+```
+python ferramentas/contar_linhas.py .
+python -m unittest discover -s ferramentas
+python -m unittest discover -s painel
+```
+
 ## Situação e limitações
 
-- O fluxo completo dos agentes ainda não foi testado.
-- As faixas de tokens da ficha são estimativas grosseiras.
-- Registro das ações por hooks, `board.json` e interface de acompanhamento estão planejados.
+- Implementador e revisor foram testados; o orquestrador como agente padrão e o arquiteto ainda não.
+- As faixas de tokens são estimativas grosseiras: a tarefa de exemplo, de porte P, consumiu 41 mil tokens nos dois subagentes, acima dos 30 mil previstos.
+- A interface em formato de fazenda não foi implementada.
 
 ## Referência
 
