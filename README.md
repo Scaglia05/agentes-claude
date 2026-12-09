@@ -33,6 +33,7 @@ CLAUDE.md                 regras gerais, escada de custo e ficha
 .claude/settings.json     orquestrador como agente padrão
 .claude/agents/           definição dos quatro agentes
 docs/planos/              uma ficha por ideia (AAAA-MM-DD-nome.md)
+docs/exemplos/            ficha de referência para o formato
 ```
 
 ## Uso
@@ -78,7 +79,7 @@ Requer Python 3.11 (versão testada), sem dependências externas.
 python painel/servidor.py
 ```
 
-Abra `http://127.0.0.1:8765`. Em `/editor`, um formulário gera o texto de um agente e do `settings.json` para copiar, sem gravar no disco. O quadro vem de `docs/planos/board.json`, mantido pelo orquestrador. Os eventos vêm de `docs/planos/log.jsonl`, gravado pelos hooks de `.claude/hooks/registrar.py` (apenas tipo do agente, descrição curta e horário; o prompt não é gravado). O log não é versionado.
+Abra `http://127.0.0.1:8765`. No topo há uma fazenda em pixel art, desenhada em código: cada agente dorme na casa e, quando começa a trabalhar, acorda, anda até o seu posto (orquestrador no celeiro, arquiteto na horta, implementador na plantação, revisor no curral) e mostra a tarefa em um balão. Abaixo ficam as métricas, o quadro kanban, a escada de custo e os últimos eventos. Em `/editor`, um formulário gera o texto de um agente e do `settings.json` para copiar, sem gravar no disco. O quadro vem de `docs/planos/board.json`, mantido pelo orquestrador. Os eventos vêm de `docs/planos/log.jsonl`, gravado pelos hooks de `.claude/hooks/registrar.py` (apenas tipo do agente, descrição curta e horário; o prompt não é gravado). O mesmo hook move o cartão aberto mais recente para Implementação ou Revisão quando o implementador ou o revisor começam; o fechamento continua com o orquestrador. O log não é versionado.
 
 ## Exemplo e testes
 
@@ -92,12 +93,14 @@ python -m unittest discover -s painel
 
 ## Situação e limitações
 
-- Arquiteto, implementador e revisor foram testados; o orquestrador como agente padrão ainda não.
-- As faixas de tokens (P até 50 mil, M até 250 mil) são grosseiras: foram ajustadas com apenas duas medições, de 41 mil (porte P) e 191 mil (porte M), somando os subagentes.
+- Orquestrador, arquiteto, implementador e revisor foram testados. O orquestrador assumiu a sessão como agente padrão, preencheu a ficha, esperou a aprovação, delegou e fechou o quadro em uma tarefa de porte P (opção `--json` do contador).
+- O consumo do próprio orquestrador não entra nas medições de tokens, só o dos subagentes.
+- Em sessões com worktree, o log é gravado na pasta principal do projeto, não na do worktree.
+- As faixas de tokens (P até 50 mil, M até 250 mil) são grosseiras: foram ajustadas com apenas três medições dos subagentes: 41 mil e 45 mil (porte P) e 191 mil (porte M).
 - Reinstalar não atualiza arquivos já instalados, e não há desinstalador.
 - `quadro.py` não trava o arquivo: chamadas simultâneas podem perder uma atualização.
 - A preservação de permissões no Linux e no macOS não foi testada.
-- A interface em formato de fazenda não foi implementada.
+- A cena em pixel art foi conferida visualmente em um navegador, com estados simulados; os balões de conversa entre agentes (um agente entregando a tarefa ao outro) não existem.
 
 ## Referência
 

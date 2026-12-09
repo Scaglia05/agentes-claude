@@ -30,6 +30,31 @@ class TestePainel(unittest.TestCase):
             self.assertEqual(eventos[0]["descricao"], "Revisão")
             self.assertNotIn("segredo", json.dumps(eventos))
 
+    def test_gancho_ignora_agente_sem_tipo(self):
+        with tempfile.TemporaryDirectory() as raiz:
+            acionar(raiz, json.dumps({"hook_event_name": "SubagentStop", "agent_id": "x"}))
+            acionar(raiz, json.dumps({"hook_event_name": "SubagentStop", "agent_type": "revisor", "agent_id": "y"}))
+            eventos = ler_dados(Path(raiz) / "docs" / "planos")["eventos"]
+            self.assertEqual([e["id"] for e in eventos], ["y"])
+
+    def test_gancho_move_o_cartao_aberto_mais_recente(self):
+        with tempfile.TemporaryDirectory() as raiz:
+            pasta = Path(raiz)
+            (pasta / "ferramentas").mkdir()
+            origem = Path(__file__).resolve().parent.parent / "ferramentas" / "quadro.py"
+            (pasta / "ferramentas" / "quadro.py").write_bytes(origem.read_bytes())
+            quadro = pasta / "docs" / "planos" / "board.json"
+            quadro.parent.mkdir(parents=True)
+            cartao = {"id": "2026-01-01-ideia", "titulo": "Ideia", "etapa": "aprovacao"}
+            antigo = {"id": "2025-01-01-velha", "titulo": "Velha", "etapa": "concluido"}
+            quadro.write_text(json.dumps({"cartoes": [antigo, cartao]}), encoding="utf-8")
+            acionar(raiz, json.dumps({"hook_event_name": "SubagentStart", "agent_type": "implementador", "agent_id": "a"}))
+            etapas = [c["etapa"] for c in json.loads(quadro.read_text(encoding="utf-8"))["cartoes"]]
+            self.assertEqual(etapas, ["concluido", "implementacao"])
+            acionar(raiz, json.dumps({"hook_event_name": "SubagentStart", "agent_type": "revisor", "agent_id": "b"}))
+            etapas = [c["etapa"] for c in json.loads(quadro.read_text(encoding="utf-8"))["cartoes"]]
+            self.assertEqual(etapas, ["concluido", "revisao"])
+
     def test_gancho_nao_falha_com_entrada_invalida(self):
         with tempfile.TemporaryDirectory() as raiz:
             self.assertEqual(acionar(raiz, "isto não é json").returncode, 0)

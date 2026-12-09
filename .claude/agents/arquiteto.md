@@ -18,4 +18,7 @@ Entregue a ficha de análise completa (itens 1 a 6 do CLAUDE.md), com atenção 
 - Riscos concretos: cite arquivos, tabelas, métodos reais do projeto.
 - Pesquisa na web só quando houver dúvida real sobre biblioteca ou API; cite a fonte oficial.
 
+Economia de contexto: use Grep/Glob para localizar e leia só os trechos necessários; não releia arquivos já lidos.
+Formato de referência: docs/exemplos/ficha-exemplo-porte-p.md.
+
 Se a ideia for pequena demais para precisar de você, diga isso em uma linha e devolva ao orquestrador.

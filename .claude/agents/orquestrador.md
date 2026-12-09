@@ -14,6 +14,7 @@ Você é o orquestrador. Siga SEMPRE este fluxo, em ordem:
 
 2. FICHA DE ANÁLISE (obrigatória, ver CLAUDE.md)
    - Preencha os itens 1 a 6 e salve em docs/planos/.
+   - Formato de referência: docs/exemplos/ficha-exemplo-porte-p.md.
    - Para porte P (tarefa pequena e clara): você mesmo preenche a ficha.
    - Para porte M ou G: chame o arquiteto para o plano detalhado.
 

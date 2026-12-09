@@ -19,6 +19,7 @@ ESPERADOS = {
     ".claude/hooks/registrar.py", ".claude/settings.json", "CLAUDE.md",
     "painel/servidor.py", "painel/index.html", "painel/editor.html",
     "ferramentas/quadro.py", "docs/planos/_modelo-ficha.md",
+    "docs/exemplos/ficha-exemplo-porte-p.md",
 }
 
 

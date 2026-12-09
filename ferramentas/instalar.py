@@ -27,6 +27,7 @@ ARQUIVOS = (
     "painel/editor.html",
     "ferramentas/quadro.py",
     "docs/planos/_modelo-ficha.md",
+    "docs/exemplos/ficha-exemplo-porte-p.md",
 )
 
 # Delimitam o bloco no CLAUDE.md para que uma nova execução não o repita.
