@@ -59,6 +59,18 @@
       "tokens_estimados": 50000,
       "tokens_reais": 78252,
       "subidas": 0
+    },
+    {
+      "id": "2026-12-09-painel-vivo",
+      "titulo": "Painel vivo",
+      "etapa": "concluido",
+      "porte": "M",
+      "degrau": 5,
+      "criterio": "Cena e tarefas visíveis sem rolar; demonstração completa",
+      "risco": "Visual não agradar",
+      "tokens_estimados": 90000,
+      "tokens_reais": 306549,
+      "subidas": 1
     }
   ]
 }

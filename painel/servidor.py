@@ -8,23 +8,51 @@ PASTA = Path(__file__).resolve().parent
 PLANOS = PASTA.parent / "docs" / "planos"
 
 
+def _objeto(linha):
+    """Uma linha do log como dicionário; linha incompleta ou que não é objeto (ex.: null) vira None."""
+    try:
+        valor = json.loads(linha)
+    except ValueError:
+        return None
+    return valor if isinstance(valor, dict) else None
+
+
+def _id(evento):
+    """O id vira chave de dicionário: só texto serve, lista ou objeto derrubaria a leitura."""
+    valor = evento.get("id")
+    return valor if isinstance(valor, str) else None
+
+
 def ler_dados(planos=PLANOS, limite=50):
     """Lê quadro e log; arquivo ausente ou linha incompleta não derruba o painel."""
     try:
         cartoes = json.loads((planos / "board.json").read_text(encoding="utf-8-sig"))["cartoes"]
     except (OSError, ValueError, KeyError, TypeError):
         cartoes = []
-    eventos = []
+    # O navegador espera uma lista de objetos; qualquer outra coisa ("cartoes": null) vira lista vazia.
+    cartoes = [c for c in cartoes if isinstance(c, dict)] if isinstance(cartoes, list) else []
     try:
         linhas = (planos / "log.jsonl").read_text(encoding="utf-8", errors="replace").splitlines()
     except OSError:
         linhas = []
-    for linha in linhas[-limite:]:
-        try:
-            eventos.append(json.loads(linha))
-        except ValueError:
+    eventos = [e for e in map(_objeto, linhas[-limite:]) if e is not None]
+    # Inícios ainda abertos que saíram da janela: sem eles o agente "terminaria" sem SubagentStop
+    # só porque o log cresceu. Só as linhas de início/fim são decodificadas, para o custo ficar baixo.
+    fechados = {_id(e) for e in eventos if e.get("evento") == "SubagentStop"}
+    abertos = {}
+    for linha in linhas[:-limite]:
+        if "Subagent" not in linha:
             continue
-    return {"cartoes": cartoes, "eventos": eventos}
+        evento = _objeto(linha)
+        if evento is None or _id(evento) is None:
+            continue
+        if evento.get("evento") == "SubagentStart":
+            abertos[_id(evento)] = evento
+        elif evento.get("evento") == "SubagentStop":
+            abertos.pop(_id(evento), None)
+    # Limite também nos pendentes: inícios órfãos (sessão encerrada à força) não podem crescer sem fim.
+    pendentes = [e for chave, e in abertos.items() if chave not in fechados][-limite:]
+    return {"cartoes": cartoes, "eventos": pendentes + eventos}
 
 
 class Painel(BaseHTTPRequestHandler):
