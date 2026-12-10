@@ -6,7 +6,15 @@ Time de quatro agentes para o Claude Code que analisa uma ideia, planeja, implem
 ![Sem dependências](https://img.shields.io/badge/depend%C3%AAncias-nenhuma-brightgreen)
 ![Claude Code](https://img.shields.io/badge/Claude_Code-subagentes-8A5CF6)
 
-![Painel dos agentes em modo demonstração](docs/img/painel.jpg)
+![Demonstração animada do painel: os quatro agentes recebem e executam tarefas](docs/img/painel.gif)
+
+*Modo demonstração do painel, com dados de exemplo.*
+
+## O time
+
+| ![orquestrador](https://img.shields.io/badge/orquestrador-8B5CF6?style=for-the-badge) | ![arquiteto](https://img.shields.io/badge/arquiteto-2F80ED?style=for-the-badge) | ![implementador](https://img.shields.io/badge/implementador-F2870D?style=for-the-badge) | ![revisor](https://img.shields.io/badge/revisor-E5484D?style=for-the-badge) |
+|:---:|:---:|:---:|:---:|
+| Recebe a ideia e delega | Planeja e pesquisa | Implementa e testa | Revisa sem editar |
 
 ## Sumário
 
@@ -224,6 +232,14 @@ flowchart TD
     I --> R[revisor]
     R -- "reprovado: sobe um degrau" --> I
     R -- "aprovado" --> C[Registro final]
+    classDef orq fill:#8B5CF6,stroke:#5B21B6,color:#fff
+    classDef arq fill:#2F80ED,stroke:#1E4E8C,color:#fff
+    classDef imp fill:#F2870D,stroke:#9A5200,color:#fff
+    classDef rev fill:#E5484D,stroke:#8F1D21,color:#fff
+    class O,F,C orq
+    class A arq
+    class I imp
+    class R rev
 ```
 
 <details>
@@ -297,7 +313,7 @@ Na última execução: 37 testes em `ferramentas` e 25 em `painel`, todos aprova
 │   └── settings.json        # agente padrão e hooks
 ├── docs/
 │   ├── exemplos/            # ficha de referência
-│   ├── img/painel.jpg       # imagem deste README
+│   ├── img/painel.gif       # animação deste README
 │   └── planos/              # fichas e board.json
 ├── ferramentas/             # quadro, instalador, contador e testes
 ├── painel/                  # servidor, páginas e testes
