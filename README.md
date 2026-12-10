@@ -3,6 +3,7 @@
 Time de quatro agentes para o Claude Code que analisa uma ideia, planeja, implementa, testa e revisa, com o modelo de menor custo capaz de cumprir o objetivo.
 
 ![Python 3.11](https://img.shields.io/badge/Python-3.11-blue)
+![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-yellow)
 ![Sem dependências](https://img.shields.io/badge/depend%C3%AAncias-nenhuma-brightgreen)
 ![Claude Code](https://img.shields.io/badge/Claude_Code-subagentes-8A5CF6)
 
@@ -319,6 +320,7 @@ Na última execução: 37 testes em `ferramentas` e 25 em `painel`, todos aprova
 ├── painel/                  # servidor, páginas e testes
 ├── .gitignore
 ├── CLAUDE.md                # regras, escada de custo e ficha
+├── LICENSE                  # licença MIT
 └── README.md
 ```
 
@@ -354,4 +356,4 @@ Na última execução: 37 testes em `ferramentas` e 25 em `painel`, todos aprova
 
 ## Licença
 
-Nenhuma licença foi definida até o momento.
+Distribuído sob a licença MIT. Consulte o arquivo [LICENSE](LICENSE).
