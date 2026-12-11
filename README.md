@@ -1,21 +1,25 @@
 # agentes-claude
 
-Time de quatro agentes para o Claude Code que analisa uma ideia, planeja, implementa, testa e revisa, com o modelo de menor custo capaz de cumprir o objetivo.
+Time de seis agentes para o Claude Code que analisa uma ideia, planeja, implementa, testa, revisa e audita, com o modelo de menor custo capaz de cumprir o objetivo.
 
 ![Python 3.11](https://img.shields.io/badge/Python-3.11-blue)
 ![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-yellow)
 ![Sem dependências](https://img.shields.io/badge/depend%C3%AAncias-nenhuma-brightgreen)
 ![Claude Code](https://img.shields.io/badge/Claude_Code-subagentes-8A5CF6)
 
-![Demonstração animada do painel: os quatro agentes recebem e executam tarefas](docs/img/painel.gif)
+![Demonstração animada do painel: os agentes recebem e executam tarefas](docs/img/painel.gif)
 
 *Modo demonstração do painel, com dados de exemplo.*
 
 ## O time
 
-| ![orquestrador](https://img.shields.io/badge/orquestrador-8B5CF6?style=for-the-badge) | ![arquiteto](https://img.shields.io/badge/arquiteto-2F80ED?style=for-the-badge) | ![implementador](https://img.shields.io/badge/implementador-F2870D?style=for-the-badge) | ![revisor](https://img.shields.io/badge/revisor-E5484D?style=for-the-badge) |
-|:---:|:---:|:---:|:---:|
-| Recebe a ideia e delega | Planeja e pesquisa | Implementa e testa | Revisa sem editar |
+| ![orquestrador](https://img.shields.io/badge/orquestrador-8B5CF6?style=for-the-badge) | ![arquiteto](https://img.shields.io/badge/arquiteto-2F80ED?style=for-the-badge) | ![implementador](https://img.shields.io/badge/implementador-F2870D?style=for-the-badge) |
+|:---:|:---:|:---:|
+| Recebe a ideia e delega | Planeja e pesquisa | Implementa e testa |
+| ![front](https://img.shields.io/badge/front-E64FB0?style=for-the-badge) | ![revisor](https://img.shields.io/badge/revisor-E5484D?style=for-the-badge) | ![seguranca](https://img.shields.io/badge/seguran%C3%A7a-1F8A5B?style=for-the-badge) |
+| Implementa a interface | Revisa sem editar | Audita sem editar |
+
+Todos seguem a mesma postura, definida em `CLAUDE.md`: críticos, assertivos, minimalistas, diretos, analíticos, questionadores e versáteis.
 
 ## Sumário
 
@@ -38,7 +42,7 @@ Time de quatro agentes para o Claude Code que analisa uma ideia, planeja, implem
 
 ## Sobre o projeto
 
-O repositório define um orquestrador e três subagentes do Claude Code, as regras que eles seguem e um painel local para acompanhá-los.
+O repositório define um orquestrador e cinco subagentes do Claude Code, as regras que eles seguem e um painel local para acompanhá-los.
 
 Problemas que busca resolver:
 
@@ -50,6 +54,8 @@ Problemas que busca resolver:
 ## Funcionalidades
 
 - Orquestrador como agente padrão da sessão.
+- Agente de interface no lugar do implementador nas tarefas de tela.
+- Auditoria de segurança em paralelo com a revisão, apenas em mudanças sensíveis.
 - Ficha de análise por ideia em `docs/planos/`.
 - Quadro de tarefas em `docs/planos/board.json`, protegido contra chamadas simultâneas.
 - Registro dos eventos dos subagentes por hooks.
@@ -104,7 +110,7 @@ python ferramentas/instalar.py C:\caminho\do\projeto
 <details>
 <summary>O que o instalador faz</summary>
 
-- Cria os quatro agentes, o hook, o painel, `ferramentas/quadro.py`, o modelo de ficha e a ficha de exemplo.
+- Cria os seis agentes, o hook, o painel, `ferramentas/quadro.py`, o modelo de ficha e a ficha de exemplo.
 - Cria `CLAUDE.md` ou acrescenta as regras entre marcadores.
 - Cria ou mescla `.claude/settings.json`.
 - Não substitui arquivos existentes e avisa sobre os conflitos.
@@ -124,6 +130,7 @@ Os arquivos passam a fazer parte da pasta do projeto. Confira o `git status` ant
 | Pedir ajuste | "Mude o critério de sucesso para ..." |
 | Dispensar a aprovação em tarefas pequenas | "Se for porte P, pode seguir sem aprovação" |
 | Chamar um agente específico | "Use o revisor nas mudanças atuais" |
+| Auditar segurança fora do fluxo | "Use o seguranca nas mudanças atuais" |
 
 Para uma mudança de uma linha, é mais barato pedir diretamente, sem o fluxo.
 
@@ -137,7 +144,7 @@ Abra `http://127.0.0.1:8765`. Para usar outra porta, informe o número ao fim do
 
 | Área | Conteúdo |
 |---|---|
-| Cena | um boneco por agente; livres passeiam, ocupados trabalham no posto |
+| Cena | um boneco e um lote por agente (grade 3x2 na tela larga, 2x3 no celular); livres passeiam, ocupados trabalham no posto |
 | Quem faz o quê agora | situação e tarefa de cada agente |
 | Quadro de tarefas | cartões por etapa: ficha, aprovação, implementação, revisão, concluído |
 | Detalhes recolhidos | métricas, escada de custo e últimos eventos |
@@ -177,9 +184,14 @@ Python              6      959
 | orquestrador | recebe a ideia, preenche a ficha e delega | opus / medium | todas |
 | arquiteto | planeja ideias de porte M ou G | opus / high | leitura, escrita de plano e pesquisa na web |
 | implementador | implementa, testa e depura | sonnet / medium | leitura, edição e terminal |
+| front | implementa interface, responsividade e acessibilidade | sonnet / medium | leitura, edição e terminal |
 | revisor | revisa o diff contra a ficha | sonnet / high | leitura e terminal |
+| seguranca | audita segurança e confiabilidade | opus / high | leitura e terminal |
 
 O orquestrador pode trocar modelo e effort a cada chamada.
+
+- `front` substitui o `implementador` nas tarefas de tela; os dois só trabalham juntos com arquivos separados.
+- `seguranca` é chamado somente quando o diff toca login, permissão, SQL, segredos, entrada externa ou rede.
 
 <details>
 <summary>Escada de custo</summary>
@@ -230,17 +242,27 @@ flowchart TD
     A --> AP{Aprovação}
     F -- "porte P" --> AP
     AP -- "aprovada" --> I[implementador]
+    AP -- "tarefa de tela" --> FR[front]
     I --> R[revisor]
+    FR --> R
+    I -- "código sensível" --> S[seguranca]
+    S -- "reprovado" --> I
+    FR -- "código sensível" --> S
     R -- "reprovado: sobe um degrau" --> I
     R -- "aprovado" --> C[Registro final]
+    S -- "aprovado" --> C
     classDef orq fill:#8B5CF6,stroke:#5B21B6,color:#fff
     classDef arq fill:#2F80ED,stroke:#1E4E8C,color:#fff
     classDef imp fill:#F2870D,stroke:#9A5200,color:#fff
     classDef rev fill:#E5484D,stroke:#8F1D21,color:#fff
+    classDef fro fill:#E64FB0,stroke:#9C3A78,color:#fff
+    classDef seg fill:#1F8A5B,stroke:#146844,color:#fff
     class O,F,C orq
     class A arq
     class I imp
     class R rev
+    class FR fro
+    class S seg
 ```
 
 <details>
@@ -264,7 +286,7 @@ sequenceDiagram
 
 | Módulo | Responsabilidade |
 |---|---|
-| `.claude/agents/` | definição dos quatro agentes |
+| `.claude/agents/` | definição dos seis agentes |
 | `.claude/hooks/registrar.py` | grava os eventos e move o cartão aberto mais recente |
 | `ferramentas/quadro.py` | cria e atualiza cartões, com trava e escrita atômica |
 | `ferramentas/instalar.py` | copia o time para outro projeto |
@@ -301,14 +323,14 @@ python -m unittest discover -s ferramentas
 python -m unittest discover -s painel
 ```
 
-Na última execução: 37 testes em `ferramentas` e 25 em `painel`, todos aprovados. Cobrem contagem de linhas, instalação, quadro (inclusive concorrência), servidor e lógica da página. Sem Node.js, os testes que executam o JavaScript são pulados. Não há integração contínua configurada.
+Na última execução: 37 testes em `ferramentas` e 29 em `painel`, todos aprovados. Cobrem contagem de linhas, instalação, quadro (inclusive concorrência), servidor e lógica da página. Sem Node.js, os testes que executam o JavaScript são pulados. Não há integração contínua configurada.
 
 ## Estrutura do projeto
 
 ```text
 .
 ├── .claude/
-│   ├── agents/              # quatro agentes
+│   ├── agents/              # seis agentes
 │   ├── hooks/registrar.py   # registro dos eventos
 │   ├── launch.json          # inicia o painel no aplicativo
 │   └── settings.json        # agente padrão e hooks
@@ -332,13 +354,16 @@ Na última execução: 37 testes em `ferramentas` e 25 em `painel`, todos aprova
 - O log não tem rotação e registra encerramentos do orquestrador sem início correspondente.
 - Um cartão abandonado na etapa de ficha mantém o orquestrador como ocupado no painel.
 - Durante a demonstração, a atividade real não aparece.
-- Em telas de 400 px, o rótulo "implementador" fica cortado na borda.
+- Em telas de 400 px, rótulos longos da coluna da esquerda podem ficar cortados na borda durante o passeio.
+- Em janelas baixas, a cena de duas linhas e a faixa de agentes não cabem juntas sem rolar.
+- O cartão do quadro avança sempre que um desses agentes começa, mesmo se chamado fora do fluxo: `implementador` e `front` levam à implementação; `revisor` e `seguranca`, à revisão.
 - O painel não foi conferido em Firefox, e os agentes não foram testados em Linux ou macOS.
 
 ## Solução de problemas
 
 | Sintoma | Causa provável | Ação |
 |---|---|---|
+| Agentes novos não são chamados | sessão aberta antes da instalação | abra uma nova sessão |
 | Todos os bonecos livres | nenhuma tarefa em andamento | use "Ver demonstração" ou inicie uma tarefa |
 | Painel mostra outro projeto ou vazio | porta usada por outro painel | informe outra porta |
 | Eventos não aparecem | `python` fora do `PATH` ou sessão aberta fora da raiz | ajuste o `PATH` e abra a sessão na raiz |

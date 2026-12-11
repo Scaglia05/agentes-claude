@@ -71,6 +71,18 @@
       "tokens_estimados": 90000,
       "tokens_reais": 306549,
       "subidas": 1
+    },
+    {
+      "id": "2026-12-11-seguranca-e-front",
+      "titulo": "Agentes de segurança e front",
+      "etapa": "concluido",
+      "porte": "M",
+      "degrau": 4,
+      "criterio": "6 agentes no painel e testes OK",
+      "risco": "Custo da auditoria e painel apertado",
+      "tokens_estimados": 170000,
+      "tokens_reais": 189158,
+      "subidas": 0
     }
   ]
 }

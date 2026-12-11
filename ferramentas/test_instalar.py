@@ -16,6 +16,7 @@ INICIO = instalar.MARCA_INICIO.encode()
 ESPERADOS = {
     ".claude/agents/arquiteto.md", ".claude/agents/implementador.md",
     ".claude/agents/orquestrador.md", ".claude/agents/revisor.md",
+    ".claude/agents/front.md", ".claude/agents/seguranca.md",
     ".claude/hooks/registrar.py", ".claude/settings.json", "CLAUDE.md",
     "painel/servidor.py", "painel/index.html", "painel/editor.html",
     "ferramentas/quadro.py", "docs/planos/_modelo-ficha.md",
