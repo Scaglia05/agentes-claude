@@ -28,7 +28,8 @@ def deve_registrar(evento):
 
 
 # Etapa do quadro em que a ideia está quando cada agente começa a trabalhar.
-ETAPA_DO_AGENTE = {"implementador": "implementacao", "revisor": "revisao"}
+ETAPA_DO_AGENTE = {"implementador": "implementacao", "front": "implementacao",
+                   "revisor": "revisao", "seguranca": "revisao"}
 
 
 def mover_cartao(raiz, evento):

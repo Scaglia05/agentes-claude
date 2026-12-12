@@ -1,250 +1,128 @@
 # agentes-claude
 
-Time de quatro agentes para o Claude Code que analisa uma ideia, planeja, implementa, testa e revisa, com o modelo de menor custo capaz de cumprir o objetivo.
+Seis agentes para o Claude Code: da ideia ao código revisado, gastando o mínimo de modelo.
 
 ![Python 3.11](https://img.shields.io/badge/Python-3.11-blue)
 ![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-yellow)
 ![Sem dependências](https://img.shields.io/badge/depend%C3%AAncias-nenhuma-brightgreen)
 ![Claude Code](https://img.shields.io/badge/Claude_Code-subagentes-8A5CF6)
 
-![Demonstração animada do painel: os quatro agentes recebem e executam tarefas](docs/img/painel.gif)
+[Time](#time) · [Fluxo](#fluxo) · [Como usar](#como-usar) · [Painel](#painel) · [Detalhes](#detalhes)
 
-*Modo demonstração do painel, com dados de exemplo.*
+![Painel animado: os seis agentes recebem e executam tarefas](docs/img/painel.gif)
 
-## O time
+## Time
 
-| ![orquestrador](https://img.shields.io/badge/orquestrador-8B5CF6?style=for-the-badge) | ![arquiteto](https://img.shields.io/badge/arquiteto-2F80ED?style=for-the-badge) | ![implementador](https://img.shields.io/badge/implementador-F2870D?style=for-the-badge) | ![revisor](https://img.shields.io/badge/revisor-E5484D?style=for-the-badge) |
-|:---:|:---:|:---:|:---:|
-| Recebe a ideia e delega | Planeja e pesquisa | Implementa e testa | Revisa sem editar |
+![Os seis agentes: quando cada um entra, como trabalha e o que entrega](docs/img/time.svg)
 
-## Sumário
+<details>
+<summary>Mesma informação em tabela</summary>
 
-- [Sobre o projeto](#sobre-o-projeto)
-- [Funcionalidades](#funcionalidades)
-- [Início rápido](#início-rápido)
-- [Instalação](#instalação)
-- [Uso](#uso)
-- [Referência dos agentes](#referência-dos-agentes)
-- [Exemplos incluídos](#exemplos-incluídos)
-- [Arquitetura](#arquitetura)
-- [Tratamento de erros](#tratamento-de-erros)
-- [Testes](#testes)
-- [Estrutura do projeto](#estrutura-do-projeto)
-- [Limitações conhecidas](#limitações-conhecidas)
-- [Solução de problemas](#solução-de-problemas)
-- [Documentação](#documentação)
-- [Autores](#autores)
-- [Licença](#licença)
+| Agente | Quando | Como | Entrega | Modelo / effort |
+|---|---|---|---|---|
+| orquestrador | toda ideia | entende, escreve a ficha, delega | ficha e resumo | opus / medium |
+| arquiteto | porte M ou G | lê o código, pesquisa, compara até 3 opções | plano em passos | opus / high |
+| implementador | ficha aprovada | segue os passos, testa, corrige | código e testes | sonnet / medium |
+| front | tarefa de tela | monta, anima, confere no celular | interface | sonnet / medium |
+| revisor | fim da entrega | compara diff e ficha, roda os testes | aprovado ou reprovado | sonnet / high |
+| seguranca | login, permissão, SQL, segredos, entrada externa, rede | audita o diff sem editar | achados com correção | opus / high |
 
-## Sobre o projeto
+O orquestrador pode trocar modelo e effort a cada chamada.
 
-O repositório define um orquestrador e três subagentes do Claude Code, as regras que eles seguem e um painel local para acompanhá-los.
+</details>
 
-Problemas que busca resolver:
+**Todos:** críticos, assertivos, minimalistas, diretos, analíticos, questionadores e versáteis.
 
-1. **Implementação sem plano.** Cada ideia ganha uma ficha de análise, aprovada pelo usuário antes do código.
-2. **Gasto sem controle.** A escada de custo começa no modelo mais barato com chance real de sucesso.
-3. **Código sem segunda leitura.** O revisor não escreve o código que avalia.
-4. **Trabalho invisível.** O painel mostra quem faz o quê.
+## Fluxo
 
-## Funcionalidades
+![Ideia, ficha, sua aprovação, implementação, revisão e entrega](docs/img/fluxo.svg)
 
-- Orquestrador como agente padrão da sessão.
-- Ficha de análise por ideia em `docs/planos/`.
-- Quadro de tarefas em `docs/planos/board.json`, protegido contra chamadas simultâneas.
-- Registro dos eventos dos subagentes por hooks.
-- Painel com bonecos animados, balões, quadro e modo demonstração.
-- Instalador que leva o time a outro projeto sem apagar nem substituir arquivos.
+## Como usar
 
-## Início rápido
-
-Requer Claude Code, Git e Python.
+### 1. Instalar no seu projeto
 
 ```bash
 git clone https://github.com/Scaglia05/agentes-claude.git
+cd agentes-claude
+python ferramentas/instalar.py C:\caminho\do\projeto --simular
+python ferramentas/instalar.py C:\caminho\do\projeto
 ```
 
-```bash
-cd agentes-claude
-```
+Não apaga nem substitui arquivos. Antes de commitar, confira o `git status`.
+
+### 2. Abrir e pedir
+
+Abra uma **sessão nova** do Claude Code na pasta do projeto:
 
 ```bash
 claude
 ```
 
-Na sessão, descreva a ideia em linguagem natural.
-
-## Instalação
-
-| Requisito | Versão | Finalidade |
-|---|---|---|
-| Claude Code | com suporte a subagentes e hooks | executar os agentes |
-| Python | 3.11 (testado com 3.11.9) | hooks, quadro, instalador e painel |
-| Git | qualquer recente | clonar o repositório |
-| Node.js | opcional (testado com 24.18.0) | parte dos testes do painel |
-
-Não há pacotes a instalar nem ambiente virtual: o código usa apenas a biblioteca padrão. O comando `python` precisa estar no `PATH`, pois os hooks o chamam.
-
-### Em outro projeto
-
-1. Simule, sem alterar nada:
-
-```bash
-python ferramentas/instalar.py C:\caminho\do\projeto --simular
-```
-
-2. Instale:
-
-```bash
-python ferramentas/instalar.py C:\caminho\do\projeto
-```
-
-3. Abra uma sessão do Claude Code na pasta do projeto.
-
-<details>
-<summary>O que o instalador faz</summary>
-
-- Cria os quatro agentes, o hook, o painel, `ferramentas/quadro.py`, o modelo de ficha e a ficha de exemplo.
-- Cria `CLAUDE.md` ou acrescenta as regras entre marcadores.
-- Cria ou mescla `.claude/settings.json`.
-- Não substitui arquivos existentes e avisa sobre os conflitos.
-
-Os arquivos passam a fazer parte da pasta do projeto. Confira o `git status` antes de commitar; acrescente `docs/planos/log.jsonl` ao `.gitignore`.
-
-</details>
-
-## Uso
-
-### Conversa com os agentes
-
-| Para | Escreva |
+| Você escreve | Acontece |
 |---|---|
-| Começar | "Quero que o contador de linhas aceite a opção --json" |
-| Aprovar a ficha | "Aprovado" |
-| Pedir ajuste | "Mude o critério de sucesso para ..." |
-| Dispensar a aprovação em tarefas pequenas | "Se for porte P, pode seguir sem aprovação" |
-| Chamar um agente específico | "Use o revisor nas mudanças atuais" |
+| "Quero que o contador aceite a opção --json" | ficha para aprovar |
+| "Aprovado" | implementação e revisão |
+| "Mude o critério de sucesso para ..." | ficha ajustada |
+| "Use o revisor nas mudanças atuais" | só a revisão |
+| "Use o seguranca nas mudanças atuais" | só a auditoria |
 
-Para uma mudança de uma linha, é mais barato pedir diretamente, sem o fluxo.
+Mudança de uma linha: peça direto, sem o fluxo.
 
-### Painel
+### 3. Acompanhar
 
 ```bash
 python painel/servidor.py
 ```
 
-Abra `http://127.0.0.1:8765`. Para usar outra porta, informe o número ao fim do comando.
+Abra `http://127.0.0.1:8765`.
 
-| Área | Conteúdo |
+## Painel
+
+| Área | Mostra |
 |---|---|
-| Cena | um boneco por agente; livres passeiam, ocupados trabalham no posto |
-| Quem faz o quê agora | situação e tarefa de cada agente |
-| Quadro de tarefas | cartões por etapa: ficha, aprovação, implementação, revisão, concluído |
-| Detalhes recolhidos | métricas, escada de custo e últimos eventos |
-| Ver demonstração | simula um fluxo completo no navegador, sem gravar dados |
+| Cena | um boneco e um lote por agente |
+| Quem faz o quê agora | situação e tarefa de cada um |
+| Quadro | ficha → aprovação → implementação → revisão → concluído |
+| Ver demonstração | fluxo completo com dados de exemplo |
 
-Se a conexão cair, a cena para e mostra "Último estado conhecido". A página `/editor` gera o texto de um agente e do `settings.json` para copiar, sem gravar no disco.
+Página `/editor`: gera o texto de um novo agente para copiar. Outra porta: informe o número ao fim do comando.
 
-### Linha de comando
+## Detalhes
 
-Atualizar o quadro:
+<details>
+<summary>Requisitos</summary>
 
-```bash
-python ferramentas/quadro.py 2026-01-31-exemplo --titulo Exemplo --porte P --etapa ficha
-```
+| Requisito | Versão |
+|---|---|
+| Claude Code | com subagentes e hooks |
+| Python | 3.11 (testado com 3.11.9), `python` no `PATH` |
+| Git | qualquer recente |
+| Node.js | opcional, para parte dos testes (testado com 24.18.0) |
 
-```text
-Cartão 2026-01-31-exemplo: etapa ficha
-```
+Sem pacotes a instalar.
 
-O exemplo grava no quadro do projeto. Para experimentar sem alterá-lo, acrescente `--arquivo` com outro caminho.
-
-Contar linhas por linguagem (ferramenta de exemplo):
-
-```bash
-python ferramentas/contar_linhas.py ferramentas
-```
-
-```text
-Linguagem    Arquivos   Linhas
-Python              6      959
-```
-
-## Referência dos agentes
-
-| Agente | Função | Modelo / effort padrão | Ferramentas |
-|---|---|---|---|
-| orquestrador | recebe a ideia, preenche a ficha e delega | opus / medium | todas |
-| arquiteto | planeja ideias de porte M ou G | opus / high | leitura, escrita de plano e pesquisa na web |
-| implementador | implementa, testa e depura | sonnet / medium | leitura, edição e terminal |
-| revisor | revisa o diff contra a ficha | sonnet / high | leitura e terminal |
-
-O orquestrador pode trocar modelo e effort a cada chamada.
+</details>
 
 <details>
 <summary>Escada de custo</summary>
 
 | Degrau | Modelo / effort | Uso |
 |---|---|---|
-| 1 | haiku | buscas, listagens, resumos |
-| 2 | sonnet / low | edições simples, documentação, commits |
-| 3 | sonnet / medium | código comum e testes de rotina |
-| 4 | sonnet / high | features médias, bugs de causa incerta |
-| 5 | opus / medium | mudanças em várias camadas |
-| 6 | opus / high | segurança, bugs difíceis, concorrência |
-| 7 | opus / xhigh | arquitetura e decisões difíceis de desfazer |
-| 8 | fable / high | somente com autorização do usuário |
+| 1 | haiku | buscas, resumos |
+| 2 | sonnet / low | edições simples |
+| 3 | sonnet / medium | código comum |
+| 4 | sonnet / high | features médias |
+| 5 | opus / medium | várias camadas |
+| 6 | opus / high | segurança, bugs difíceis |
+| 7 | opus / xhigh | arquitetura |
+| 8 | fable / high | só com autorização |
 
-Após duas subidas sem sucesso, o usuário é consultado.
+Falhou, sobe um degrau. Após duas subidas, o usuário é consultado. Regras em [CLAUDE.md](CLAUDE.md).
 
 </details>
 
 <details>
-<summary>Conteúdo da ficha de análise</summary>
-
-1. Esquema da ideia.
-2. Objetivo e critério de sucesso.
-3. Erros e riscos.
-4. Testes.
-5. Estimativa de tokens (porte P, M ou G).
-6. Modelo e effort por etapa.
-7. Registro final.
-
-</details>
-
-## Exemplos incluídos
-
-| Arquivo | Descrição |
-|---|---|
-| `docs/exemplos/ficha-exemplo-porte-p.md` | ficha de referência para o formato |
-| `docs/planos/2026-12-09-contador-de-linhas.md` | primeira execução do implementador e do revisor |
-| `docs/planos/2026-12-09-painel-vivo.md` | tarefa com reprovação e subida de degrau |
-
-## Arquitetura
-
-```mermaid
-flowchart TD
-    U[Ideia do usuário] --> O[orquestrador]
-    O --> F[Ficha de análise]
-    F -- "porte M ou G" --> A[arquiteto]
-    A --> AP{Aprovação}
-    F -- "porte P" --> AP
-    AP -- "aprovada" --> I[implementador]
-    I --> R[revisor]
-    R -- "reprovado: sobe um degrau" --> I
-    R -- "aprovado" --> C[Registro final]
-    classDef orq fill:#8B5CF6,stroke:#5B21B6,color:#fff
-    classDef arq fill:#2F80ED,stroke:#1E4E8C,color:#fff
-    classDef imp fill:#F2870D,stroke:#9A5200,color:#fff
-    classDef rev fill:#E5484D,stroke:#8F1D21,color:#fff
-    class O,F,C orq
-    class A arq
-    class I imp
-    class R rev
-```
-
-<details>
-<summary>Como o painel recebe os dados</summary>
+<summary>Arquitetura</summary>
 
 ```mermaid
 sequenceDiagram
@@ -260,100 +138,57 @@ sequenceDiagram
     S-->>N: cartões e eventos
 ```
 
+| Caminho | Conteúdo |
+|---|---|
+| `.claude/agents/` | os seis agentes |
+| `.claude/hooks/registrar.py` | registra eventos e move o cartão |
+| `ferramentas/` | quadro, instalador, contador de linhas e testes |
+| `painel/` | servidor, páginas e testes |
+| `docs/planos/` | fichas e `board.json` |
+
+O prompt não é gravado no log. O painel escuta apenas no próprio computador.
+
 </details>
 
-| Módulo | Responsabilidade |
-|---|---|
-| `.claude/agents/` | definição dos quatro agentes |
-| `.claude/hooks/registrar.py` | grava os eventos e move o cartão aberto mais recente |
-| `ferramentas/quadro.py` | cria e atualiza cartões, com trava e escrita atômica |
-| `ferramentas/instalar.py` | copia o time para outro projeto |
-| `ferramentas/contar_linhas.py` | exemplo de entrega feita pelo time |
-| `painel/servidor.py` | serve `/`, `/editor` e `/dados` em `127.0.0.1` |
-| `painel/index.html` | cena, quadro e demonstração |
-
-Decisões de projeto:
-
-- Somente biblioteca padrão, para instalar sem dependências.
-- O log guarda tipo do agente, descrição curta, modelo, identificador e horário; o prompt não é gravado.
-- O painel escuta apenas no próprio computador e usa rotas fixas.
-- Falha no registro não interrompe o trabalho dos agentes.
-
-## Tratamento de erros
-
-| Origem | Mensagem |
-|---|---|
-| `quadro.py`, id inválido | `Erro: id fora do padrão AAAA-MM-DD-nome: nao-existe` |
-| `quadro.py`, trava ocupada ou sem escrita | `não foi possível obter a trava ...` |
-| `instalar.py`, destino inválido | `Erro: o destino não é uma pasta existente: C:\nao\existe` |
-| `contar_linhas.py`, pasta inválida | `Erro: pasta não encontrada: C:\nao\existe` |
-| Painel, servidor parado | `Sem conexão com o painel` |
-| Painel, resposta de erro | `O painel respondeu com erro <código>` |
-| Painel, resposta inválida | `Dados do painel ilegíveis` |
-
-## Testes
+<details>
+<summary>Testes</summary>
 
 ```bash
 python -m unittest discover -s ferramentas
-```
-
-```bash
 python -m unittest discover -s painel
 ```
 
-Na última execução: 37 testes em `ferramentas` e 25 em `painel`, todos aprovados. Cobrem contagem de linhas, instalação, quadro (inclusive concorrência), servidor e lógica da página. Sem Node.js, os testes que executam o JavaScript são pulados. Não há integração contínua configurada.
+Última execução: 37 e 29 testes, todos aprovados. Não há integração contínua.
 
-## Estrutura do projeto
+</details>
 
-```text
-.
-├── .claude/
-│   ├── agents/              # quatro agentes
-│   ├── hooks/registrar.py   # registro dos eventos
-│   ├── launch.json          # inicia o painel no aplicativo
-│   └── settings.json        # agente padrão e hooks
-├── docs/
-│   ├── exemplos/            # ficha de referência
-│   ├── img/painel.gif       # animação deste README
-│   └── planos/              # fichas e board.json
-├── ferramentas/             # quadro, instalador, contador e testes
-├── painel/                  # servidor, páginas e testes
-├── .gitignore
-├── CLAUDE.md                # regras, escada de custo e ficha
-├── LICENSE                  # licença MIT
-└── README.md
-```
+<details>
+<summary>Problemas comuns</summary>
 
-## Limitações conhecidas
+| Sintoma | Ação |
+|---|---|
+| Agente novo não é chamado | abra uma nova sessão |
+| Bonecos parados e livres | não há tarefa; use "Ver demonstração" |
+| Painel de outro projeto ou vazio | informe outra porta |
+| Eventos não aparecem | confira o `PATH` e abra a sessão na raiz |
+| Sessão com worktree | veja o painel da pasta principal |
 
-- O consumo de tokens do próprio orquestrador não é medido, só o dos subagentes.
-- As faixas de porte são grosseiras: houve tarefa de porte M com 307 mil tokens, acima do limite de 250 mil.
-- Reinstalar não atualiza arquivos já instalados, e não há desinstalador.
-- O log não tem rotação e registra encerramentos do orquestrador sem início correspondente.
-- Um cartão abandonado na etapa de ficha mantém o orquestrador como ocupado no painel.
-- Durante a demonstração, a atividade real não aparece.
-- Em telas de 400 px, o rótulo "implementador" fica cortado na borda.
-- O painel não foi conferido em Firefox, e os agentes não foram testados em Linux ou macOS.
+</details>
 
-## Solução de problemas
+<details>
+<summary>Limitações</summary>
 
-| Sintoma | Causa provável | Ação |
-|---|---|---|
-| Todos os bonecos livres | nenhuma tarefa em andamento | use "Ver demonstração" ou inicie uma tarefa |
-| Painel mostra outro projeto ou vazio | porta usada por outro painel | informe outra porta |
-| Eventos não aparecem | `python` fora do `PATH` ou sessão aberta fora da raiz | ajuste o `PATH` e abra a sessão na raiz |
-| Sessão com worktree sem eventos locais | o log é gravado na pasta principal | consulte o painel da pasta principal |
+- O consumo do orquestrador não é medido, só o dos subagentes.
+- Reinstalar não atualiza arquivos já instalados; não há desinstalador.
+- O log não tem rotação.
+- O cartão avança quando um agente começa, mesmo fora do fluxo.
+- Em telas de 400 px, alguns rótulos podem ficar cortados.
+- Não conferido em Firefox, Linux ou macOS.
 
-## Documentação
+</details>
 
-- [Regras gerais, escada de custo e ficha](CLAUDE.md)
-- [Modelo de ficha](docs/planos/_modelo-ficha.md)
-- [Documentação oficial de subagentes](https://code.claude.com/docs/en/sub-agents)
+Exemplos de ficha: [modelo](docs/planos/_modelo-ficha.md) e [exemplo preenchido](docs/exemplos/ficha-exemplo-porte-p.md).
 
-## Autores
+## Autor e licença
 
-- Guilherme Augusto Scaglia
-
-## Licença
-
-Distribuído sob a licença MIT. Consulte o arquivo [LICENSE](LICENSE).
+Guilherme Augusto Scaglia. Licença [MIT](LICENSE).

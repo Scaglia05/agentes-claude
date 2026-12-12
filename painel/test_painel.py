@@ -58,6 +58,14 @@ class TestePainel(unittest.TestCase):
             etapas = [c["etapa"] for c in json.loads(quadro.read_text(encoding="utf-8"))["cartoes"]]
             self.assertEqual(etapas, ["concluido", "revisao"])
 
+    def test_todo_agente_que_altera_etapa_esta_mapeado(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("registrar", GANCHO)
+        modulo = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(modulo)
+        self.assertEqual(modulo.ETAPA_DO_AGENTE["front"], "implementacao")
+        self.assertEqual(modulo.ETAPA_DO_AGENTE["seguranca"], "revisao")
+
     def test_gancho_nao_falha_com_entrada_invalida(self):
         with tempfile.TemporaryDirectory() as raiz:
             self.assertEqual(acionar(raiz, "isto não é json").returncode, 0)
@@ -137,6 +145,26 @@ class TesteRotas(unittest.TestCase):
 
 PAGINA = (Path(__file__).resolve().parent / "index.html").read_text(encoding="utf-8")
 AGORA = 1_800_000_000_000  # instante fixo, em milissegundos, para o resultado não depender do relógio
+TIME = ["arquiteto", "front", "implementador", "orquestrador", "revisor", "seguranca"]
+AGENTES = Path(__file__).resolve().parent.parent / ".claude" / "agents"
+
+
+class TesteTime(unittest.TestCase):
+    """A página tem os nomes fixos: um agente sem boneco sumiria do painel sem erro nenhum."""
+
+    def test_painel_conhece_todos_os_agentes_definidos(self):
+        nomes = json.loads(re.search(r"const NOMES = (\[[^\]]*\]);", PAGINA).group(1))
+        self.assertEqual(sorted(nomes), TIME)
+        # Em projeto instalado pode haver agentes do usuário; aqui, a base tem de bater com a pasta.
+        self.assertEqual(sorted(a.stem for a in AGENTES.glob("*.md")), TIME)
+
+    def test_cada_agente_tem_nome_do_arquivo_e_cor_propria(self):
+        cores = []
+        for arquivo in AGENTES.glob("*.md"):
+            cabecalho = arquivo.read_text(encoding="utf-8").split("---")[1]
+            self.assertIn(f"\nname: {arquivo.stem}\n", cabecalho)
+            cores.append(re.search(r"^color: (\w+)$", cabecalho, re.MULTILINE).group(1))
+        self.assertEqual(len(set(cores)), len(cores), cores)
 
 
 class TestePagina(unittest.TestCase):
@@ -178,8 +206,15 @@ class TesteLogicaDaPagina(unittest.TestCase):
 
     def test_sem_dados_todos_livres(self):
         equipe = self.equipe([], [])
-        self.assertEqual(sorted(equipe), ["arquiteto", "implementador", "orquestrador", "revisor"])
+        self.assertEqual(sorted(equipe), TIME)
         self.assertEqual({a["estado"] for a in equipe.values()}, {"livre"})
+
+    def test_front_e_seguranca_abertos_ao_mesmo_tempo(self):
+        equipe = self.equipe([], self.inicio("front", descricao="Montar a tela") + self.inicio("seguranca"))
+        self.assertEqual((equipe["front"]["estado"], equipe["front"]["tarefa"]), ("trabalhando", "Montar a tela"))
+        self.assertEqual(equipe["seguranca"]["estado"], "trabalhando")
+        # O nome na tela leva acento; o id do agente, não.
+        self.assertEqual(equipe["orquestrador"]["tarefa"], "Acompanhando front e segurança")
 
     def test_tarefa_do_agente_ativo_e_do_orquestrador(self):
         equipe = self.equipe([], self.inicio("revisor", descricao="Revisar a trava"))
@@ -204,10 +239,13 @@ class TesteLogicaDaPagina(unittest.TestCase):
         self.assertEqual(self.rodar(f"encurtar({json.dumps(longa)}, 72)"), "x" * 71 + "…")
         self.assertEqual(self.rodar('encurtar("curta", 72)'), "curta")
 
-    def test_demonstracao_passa_pelos_quatro_agentes_e_termina_livre(self):
+    def test_demonstracao_passa_por_todos_os_agentes_e_termina_livre(self):
         passos = self.rodar("roteiroDemo(AGORA).map(p => estadoDaEquipe(p.cartoes, p.eventos, AGORA))")
-        trabalharam = {nome for p in passos for nome, a in p.items() if a["estado"] == "trabalhando"}
-        self.assertEqual(trabalharam, {"orquestrador", "arquiteto", "implementador", "revisor"})
+        ativos = [{nome for nome, a in p.items() if a["estado"] == "trabalhando"} for p in passos]
+        self.assertEqual(set().union(*ativos), set(TIME))
+        for dupla in ({"implementador", "front"}, {"revisor", "seguranca"}):
+            with self.subTest(dupla=dupla):
+                self.assertTrue(any(dupla <= juntos for juntos in ativos))
         self.assertIn("aguardando", [p["orquestrador"]["estado"] for p in passos])
         self.assertEqual({a["estado"] for a in passos[-1].values()}, {"livre"})
 
@@ -358,6 +396,28 @@ ROTEIRO_DO_TESTE = r"""
   await __avancar(3000);
   r.terminou = {confetes: cena.confetes.length, envelopes: cena.envelopes.filter(e => e.de === "implementador").length};
 
+  // Dois chamados na mesma leitura: o anúncio cita os dois.
+  __rede.dados = {cartoes: [], eventos: ["front", "seguranca"].map(a => ({quando, evento: "SubagentStart", agente: a, id: a}))};
+  await __avancar(3000);
+  r.dupla = {anuncio: cena.agentes.orquestrador.anuncio.texto,
+             estados: [cena.equipe.front.estado, cena.equipe.seguranca.estado]};
+
+  // Todo agente tem desenho, lote e pose de trabalho (o boneco só chega ao posto depois de andar).
+  r.semDesenho = NOMES.filter(n => ![VISUAL, COR, PLACAS, JANELAS, CONSTRUCOES, LARGA.lotes, ESTREITA.lotes].every(m => m[n]));
+  for (const nome of NOMES) {
+    for (const acao of ["trabalhando", "acenando", "festejando", "dormindo"]) {
+      boneco(cena.ctx, nome, 0, 0, 1, {t: 1, passo: 0, andando: false, acao});
+    }
+    for (const t of [0, 0.3, 1.7, 5]) efeitos(cena.ctx, nome, t);
+  }
+  const grade = p => [0, 1].map(i => new Set(NOMES.map(n => p.lotes[n][i])).size).concat(new Set(NOMES.map(n => String(p.lotes[n]))).size);
+  r.grade = {larga: grade(LARGA), estreita: grade(ESTREITA)};
+  window.innerWidth = 400;                               // troca para o arranjo estreito
+  porId("cena").clientWidth = 368;
+  ajustar();
+  quadros(2);
+  r.dentro = NOMES.every(n => { const a = cena.agentes[n]; return cena.plano === ESTREITA && a.x < ESTREITA.w && a.y < ESTREITA.h; });
+
   process.stdout.write(JSON.stringify(r));
 })();
 """
@@ -392,7 +452,7 @@ class TesteScriptInteiro(unittest.TestCase):
                 "velho": False}
         self.assertEqual(r["inicio"], real)
         self.assertEqual((r["demo"]["selo"], r["demo"]["marca"], r["demo"]["botao"]), (False, False, "Parar demonstração"))
-        self.assertEqual(r["vistos"], ["arquiteto", "implementador", "orquestrador", "revisor"])
+        self.assertEqual(r["vistos"], TIME)
         # Fim do roteiro e parada manual voltam aos dados reais, sem selo.
         self.assertEqual(r["fimDoRoteiro"], real)
         self.assertEqual(r["parada"], real)
@@ -407,6 +467,11 @@ class TesteScriptInteiro(unittest.TestCase):
         self.assertEqual(r["sumiu"], {"confetes": 0, "envelopes": 0})
         self.assertGreater(r["terminou"]["confetes"], 0)
         self.assertEqual(r["terminou"]["envelopes"], 1)
+        self.assertEqual(r["dupla"], {"anuncio": "Sua vez, front e segurança!", "estados": ["trabalhando"] * 2})
+        self.assertEqual(r["semDesenho"], [])
+        # [colunas, linhas, lotes distintos]: 3 x 2 na tela larga e 2 x 3 na estreita.
+        self.assertEqual(r["grade"], {"larga": [3, 2, 6], "estreita": [2, 3, 6]})
+        self.assertTrue(r["dentro"])
 
 
 if __name__ == "__main__":
