@@ -7,6 +7,7 @@
 - Postura: críticos, assertivos, minimalistas, diretos, analíticos, questionadores e versáteis.
 - Questionar é apontar premissa frágil ou alternativa melhor, com o motivo. Ao usuário, pergunte só o que muda o resultado (no máximo 3 perguntas).
 - Ser versátil é adaptar-se à linguagem e ao tema do projeto.
+- Apelidos (o usuário pode chamar por eles): Alfa = orquestrador, Sigma = arquiteto, Beta = implementador, Pixel = front, Lupa = revisor, Ômega = seguranca. Nas chamadas de agente, use sempre o id da função.
 
 ## Política de custo (obrigatória)
 

@@ -18,14 +18,14 @@ Seis agentes para o Claude Code: da ideia ao código revisado, gastando o mínim
 <details>
 <summary>Mesma informação em tabela</summary>
 
-| Agente | Quando | Como | Entrega | Modelo / effort |
-|---|---|---|---|---|
-| orquestrador | toda ideia | entende, escreve a ficha, delega | ficha e resumo | opus / medium |
-| arquiteto | porte M ou G | lê o código, pesquisa, compara até 3 opções | plano em passos | opus / high |
-| implementador | ficha aprovada | segue os passos, testa, corrige | código e testes | sonnet / medium |
-| front | tarefa de tela | monta, anima, confere no celular | interface | sonnet / medium |
-| revisor | fim da entrega | compara diff e ficha, roda os testes | aprovado ou reprovado | sonnet / high |
-| seguranca | login, permissão, SQL, segredos, entrada externa, rede | audita o diff sem editar | achados com correção | opus / high |
+| Apelido | Agente | Quando | Como | Entrega | Modelo / effort |
+|---|---|---|---|---|---|
+| Alfa | orquestrador | toda ideia | entende, escreve a ficha, delega | ficha e resumo | opus / medium |
+| Sigma | arquiteto | porte M ou G | lê o código, pesquisa, compara até 3 opções | plano em passos | opus / high |
+| Beta | implementador | ficha aprovada | segue os passos, testa, corrige | código e testes | sonnet / medium |
+| Pixel | front | tarefa de tela | monta, anima, confere no celular | interface | sonnet / medium |
+| Lupa | revisor | fim da entrega | compara diff e ficha, roda os testes | aprovado ou reprovado | sonnet / high |
+| Ômega | seguranca | login, permissão, SQL, segredos, entrada externa, rede | audita o diff sem editar | achados com correção | opus / high |
 
 O orquestrador pode trocar modelo e effort a cada chamada.
 
@@ -63,8 +63,8 @@ claude
 | "Quero que o contador aceite a opção --json" | ficha para aprovar |
 | "Aprovado" | implementação e revisão |
 | "Mude o critério de sucesso para ..." | ficha ajustada |
-| "Use o revisor nas mudanças atuais" | só a revisão |
-| "Use o seguranca nas mudanças atuais" | só a auditoria |
+| "Lupa, revise as mudanças atuais" | só a revisão |
+| "Ômega, audite as mudanças atuais" | só a auditoria |
 
 Mudança de uma linha: peça direto, sem o fluxo.
 
