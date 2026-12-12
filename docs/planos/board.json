@@ -83,6 +83,18 @@
       "tokens_estimados": 170000,
       "tokens_reais": 189158,
       "subidas": 0
+    },
+    {
+      "id": "2026-12-12-apelidos",
+      "titulo": "Apelidos dos agentes",
+      "etapa": "concluido",
+      "porte": "P",
+      "degrau": 4,
+      "criterio": "Apelidos no painel e testes OK",
+      "risco": "Mudar o id do agente",
+      "tokens_estimados": 30000,
+      "tokens_reais": null,
+      "subidas": 0
     }
   ]
 }

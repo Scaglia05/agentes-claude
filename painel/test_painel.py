@@ -214,13 +214,13 @@ class TesteLogicaDaPagina(unittest.TestCase):
         self.assertEqual((equipe["front"]["estado"], equipe["front"]["tarefa"]), ("trabalhando", "Montar a tela"))
         self.assertEqual(equipe["seguranca"]["estado"], "trabalhando")
         # O nome na tela leva acento; o id do agente, não.
-        self.assertEqual(equipe["orquestrador"]["tarefa"], "Acompanhando front e segurança")
+        self.assertEqual(equipe["orquestrador"]["tarefa"], "Acompanhando Pixel e Ômega")
 
     def test_tarefa_do_agente_ativo_e_do_orquestrador(self):
         equipe = self.equipe([], self.inicio("revisor", descricao="Revisar a trava"))
         self.assertEqual(equipe["revisor"]["estado"], "trabalhando")
         self.assertEqual(equipe["revisor"]["tarefa"], "Revisar a trava")
-        self.assertEqual(equipe["orquestrador"]["tarefa"], "Acompanhando revisor")
+        self.assertEqual(equipe["orquestrador"]["tarefa"], "Acompanhando Lupa")
 
     def test_inicio_antigo_ou_encerrado_nao_conta(self):
         eventos = self.inicio("arquiteto", minutos_atras=45) + self.inicio("revisor")
@@ -467,7 +467,7 @@ class TesteScriptInteiro(unittest.TestCase):
         self.assertEqual(r["sumiu"], {"confetes": 0, "envelopes": 0})
         self.assertGreater(r["terminou"]["confetes"], 0)
         self.assertEqual(r["terminou"]["envelopes"], 1)
-        self.assertEqual(r["dupla"], {"anuncio": "Sua vez, front e segurança!", "estados": ["trabalhando"] * 2})
+        self.assertEqual(r["dupla"], {"anuncio": "Sua vez, Pixel e Ômega!", "estados": ["trabalhando"] * 2})
         self.assertEqual(r["semDesenho"], [])
         # [colunas, linhas, lotes distintos]: 3 x 2 na tela larga e 2 x 3 na estreita.
         self.assertEqual(r["grade"], {"larga": [3, 2, 6], "estreita": [2, 3, 6]})

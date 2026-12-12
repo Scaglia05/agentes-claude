@@ -68,6 +68,7 @@
   .faixa.desatualizado .quem { animation: none; }
   .faixa.desatualizado .quem::after { display: none; }
 
+  .funcao { display: block; opacity: .7; }
   .faixa { display: grid; gap: 10px; grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .quem { position: relative; overflow: hidden; background: var(--painel); border: 2px solid var(--borda);
           border-top: 6px solid var(--cor); border-radius: 14px; padding: 8px 12px 12px; transition: box-shadow .3s; }
@@ -170,9 +171,11 @@
 // Trecho sem acesso à página: transforma os dados do servidor no estado de cada agente.
 // A ordem define a faixa e segue os lotes da cena, linha a linha.
 const NOMES = ["orquestrador", "arquiteto", "implementador", "front", "revisor", "seguranca"];
-// O id do agente não leva acento; o nome na tela leva.
-const ROTULOS = {seguranca: "segurança"};
-const rotuloDe = nome => ROTULOS[nome] || nome;
+// O id continua sendo a função (hooks e instalação dependem dele); o apelido é só o nome na tela.
+const APELIDOS = {orquestrador: "Alfa", arquiteto: "Sigma", implementador: "Beta", front: "Pixel", revisor: "Lupa", seguranca: "Ômega"};
+const rotuloDe = nome => APELIDOS[nome] || nome;
+// O id não leva acento; a função exibida leva.
+const funcaoDe = nome => nome === "seguranca" ? "segurança" : nome;
 const LIMITE_ATIVO_MS = 30 * 60 * 1000;
 
 // Ativo = o último evento daquele id foi um início, recente o bastante.
@@ -377,7 +380,7 @@ function listaDeEventos(lista) {
   porId("eventos").replaceChildren(...lista.slice(-15).reverse().map(e => {
     const linha = no("li");
     linha.append(no("time", (e.quando || "").slice(11, 19)), no("span", e.evento || "", "tag"),
-      no("span", [e.agente, e.descricao].filter(Boolean).join(" · ")));
+      no("span", [rotuloDe(e.agente), e.descricao].filter(Boolean).join(" · ")));
     return linha;
   }));
 }
@@ -857,7 +860,7 @@ function montarPecas() {
     retrato.width = retrato.height = 138;
     const situacao = no("span", "Livre", "situacao"), tarefa = no("p", "Sem tarefa no momento", "tarefa"),
           tempo = no("span", "", "tempo");
-    titulo.append(no("strong", rotuloDe(nome)), situacao);
+    titulo.append(no("strong", rotuloDe(nome)), no("small", funcaoDe(nome), "funcao"), situacao);
     topo.append(retrato, titulo);
     cartao.append(topo, tarefa, tempo);
     porId("faixa").append(cartao);
