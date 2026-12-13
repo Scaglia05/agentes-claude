@@ -64,6 +64,18 @@ class TesteArquivosMontados(unittest.TestCase):
             with self.subTest(caminho=caminho):
                 self.assertNotRegex(texto, r"\{\{|<!-- universal")
 
+    def test_adaptacao_vem_antes_e_exige_aprovacao(self):
+        montados = gerar.montar()
+        for caminho in ("TIME.md", "AGENTS.md"):
+            with self.subTest(caminho=caminho):
+                texto = montados[caminho]
+                self.assertLess(texto.index("## Adaptação"), texto.index("## Regras"))
+                secao = texto.split("## Adaptação")[1].split("## Regras")[0]
+                self.assertIn("espere a confirmação (ela não aprova ficha)", secao)
+                self.assertIn("não substitua nem altere arquivo existente", secao)
+                self.assertIn("conferiu o formato", secao)
+                self.assertIn("só depois da aprovação", secao)
+
     def test_marcador_desconhecido_e_erro(self):
         with self.assertRaisesRegex(ValueError, "naoexiste"):
             gerar.preencher("antes {{naoexiste}} depois", {})

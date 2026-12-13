@@ -107,6 +107,18 @@
       "tokens_estimados": 170000,
       "tokens_reais": 152106,
       "subidas": 0
+    },
+    {
+      "id": "2026-12-12-auto-adaptacao",
+      "titulo": "Auto-adaptação",
+      "etapa": "concluido",
+      "porte": "P",
+      "degrau": 4,
+      "criterio": "A IA escolhe o modo sozinha",
+      "risco": "IA gravar arquivo sem pedir",
+      "tokens_estimados": 40000,
+      "tokens_reais": null,
+      "subidas": 0
     }
   ]
 }

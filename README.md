@@ -17,7 +17,14 @@ Um time de seis agentes para a sua IA: da ideia ao código revisado, gastando o 
 | Projeto | ferramenta que lê `AGENTS.md` | [AGENTS.md](AGENTS.md) | ainda não testado |
 | Subagentes | Claude Code | [.claude/agents](.claude/agents) | em uso neste repositório |
 
-**Universal:** copie ou anexe o `TIME.md` na conversa e escreva a ideia. A IA faz um papel de cada vez e para na ficha, esperando o seu "aprovado". Para revisar, abra uma conversa nova.
+**Basta um arquivo:** baixe o `TIME.md`, entregue à IA e escreva a ideia.
+
+```text
+TIME.md → a IA verifica o que consegue fazer
+            ├─ cria agentes separados: oferece criar os seis no formato dela
+            └─ não cria: assume um papel de cada vez
+         → para na ficha e espera o seu "aprovado"
+```
 
 **Projeto:** rode o [instalador](#1-instalar-no-seu-projeto) e peça a ideia na sua ferramenta. Um `AGENTS.md` que já exista não é substituído.
 
@@ -193,7 +200,7 @@ python -m unittest discover -s ferramentas
 python -m unittest discover -s painel
 ```
 
-Última execução: 52 e 31 testes, todos aprovados. Não há integração contínua.
+Última execução: 53 e 31 testes, todos aprovados. Não há integração contínua.
 
 </details>
 
