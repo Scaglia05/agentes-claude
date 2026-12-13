@@ -18,6 +18,8 @@ REGISTRAR = ".claude/hooks/registrar.py"
 ORQUESTRADOR = ".claude/agents/orquestrador.md"
 AJUSTES = ".claude/settings.json"
 REGRAS = "CLAUDE.md"
+# O destino costuma já ter os seus: nos dois o conteúdo é acrescentado, nunca trocado.
+MESCLADOS = (REGRAS, "AGENTS.md")
 
 # Copiados como estão, além dos agentes. Quadro, log e fichas são de cada projeto.
 ARQUIVOS = (
@@ -26,6 +28,7 @@ ARQUIVOS = (
     "painel/index.html",
     "painel/editor.html",
     "ferramentas/quadro.py",
+    "ferramentas/registro.py",
     "docs/planos/_modelo-ficha.md",
     "docs/exemplos/ficha-exemplo-porte-p.md",
 )
@@ -76,11 +79,12 @@ def _copiar(destino, caminho, fonte, simular):
     return Acao("conflito", caminho, "arquivo diferente; mantido o do destino")
 
 
-def _instalar_regras(destino, fonte, simular):
+def _instalar_regras(destino, caminho, fonte, simular):
+    """Cria o arquivo de instruções ou acrescenta o bloco da base ao que já existe."""
     try:
-        atual = _ler(destino / REGRAS)
+        atual = _ler(destino / caminho)
     except OSError as erro:
-        return Acao("conflito", REGRAS, f"não alterado: {erro}")
+        return Acao("conflito", caminho, f"não alterado: {erro}")
     if atual is None:
         texto, tipo = "", "criar"
         quebra = "\r\n" if b"\r\n" in fonte else "\n"
@@ -92,13 +96,13 @@ def _instalar_regras(destino, fonte, simular):
             texto = None
         # UTF-16 sem BOM passa pela decodificação, mas é denunciado pelos nulos.
         if texto is None or "\x00" in texto:
-            return Acao("conflito", REGRAS, "não está em UTF-8; regras não acrescentadas")
+            return Acao("conflito", caminho, "não está em UTF-8; regras não acrescentadas")
         if MARCA_INICIO in texto:
-            return Acao("manter", REGRAS)
+            return Acao("manter", caminho)
         # Regras copiadas à mão não têm marcadores; o título as identifica.
         titulo = fonte.decode("utf-8-sig").splitlines()[0]
         if titulo in texto.lstrip("﻿").splitlines():
-            return Acao("aviso", REGRAS, "as regras já estão no arquivo, sem marcadores; nada acrescentado")
+            return Acao("aviso", caminho, "as regras já estão no arquivo, sem marcadores; nada acrescentado")
         tipo = "acrescentar"
         quebra = "\r\n" if "\r\n" in texto else "\n"
 
@@ -107,7 +111,7 @@ def _instalar_regras(destino, fonte, simular):
     if texto.lstrip("﻿"):
         # Uma linha em branco entre o texto do usuário e o bloco.
         separador = quebra if texto.endswith("\n") else quebra * 2
-    return _gravar(destino, REGRAS, texto + separador + quebra.join(linhas) + quebra, simular, tipo)
+    return _gravar(destino, caminho, texto + separador + quebra.join(linhas) + quebra, simular, tipo)
 
 
 def _equivalente(existente, novo):
@@ -227,11 +231,11 @@ def instalar(origem, destino, simular=False):
 
     agentes = [f".claude/agents/{a.name}" for a in sorted((origem / ".claude/agents").glob("*.md"))]
     # Tudo é lido antes da primeira escrita: base incompleta não instala pela metade.
-    fontes = {c: (origem / c).read_bytes() for c in (*agentes, *ARQUIVOS, AJUSTES, REGRAS)}
+    fontes = {c: (origem / c).read_bytes() for c in (*agentes, *ARQUIVOS, AJUSTES, *MESCLADOS)}
 
     acoes = [_copiar(destino, c, fontes[c], simular) for c in (*agentes, *ARQUIVOS)]
     por_caminho = {a.caminho: a.tipo for a in acoes}
-    acoes.append(_instalar_regras(destino, fontes[REGRAS], simular))
+    acoes += [_instalar_regras(destino, c, fontes[c], simular) for c in MESCLADOS]
     acoes += _instalar_ajustes(
         destino, fontes[AJUSTES], por_caminho[REGISTRAR] in ("criar", "manter"), simular)
     if por_caminho.get(ORQUESTRADOR) == "conflito":
