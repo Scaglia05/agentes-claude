@@ -95,6 +95,18 @@
       "tokens_estimados": 30000,
       "tokens_reais": null,
       "subidas": 0
+    },
+    {
+      "id": "2026-12-12-time-generico",
+      "titulo": "Time genérico",
+      "etapa": "concluido",
+      "porte": "M",
+      "degrau": 4,
+      "criterio": "Modo universal e Claude funcionando",
+      "risco": "Quebrar o Claude Code atual",
+      "tokens_estimados": 170000,
+      "tokens_reais": 152106,
+      "subidas": 0
     }
   ]
 }

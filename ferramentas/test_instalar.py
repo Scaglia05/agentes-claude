@@ -21,6 +21,7 @@ ESPERADOS = {
     "painel/servidor.py", "painel/index.html", "painel/editor.html",
     "ferramentas/quadro.py", "docs/planos/_modelo-ficha.md",
     "docs/exemplos/ficha-exemplo-porte-p.md",
+    "AGENTS.md", "ferramentas/registro.py",
 }
 
 
@@ -56,11 +57,12 @@ class TesteInstalar(unittest.TestCase):
         self.assertEqual(self.rodar()[0], 0)
         arquivos = {c for c, conteudo in self.retrato().items() if conteudo is not None}
         self.assertEqual(arquivos, ESPERADOS)
-        for caminho in ESPERADOS - {"CLAUDE.md"}:
+        for caminho in ESPERADOS - set(instalar.MESCLADOS):
             self.assertEqual(self.ler(caminho), (ORIGEM / caminho).read_bytes(), caminho)
-        regras = self.ler("CLAUDE.md")
-        self.assertEqual(regras.count(INICIO), 1)
-        self.assertEqual(regras.count(instalar.MARCA_FIM.encode()), 1)
+        for caminho in instalar.MESCLADOS:
+            regras = self.ler(caminho)
+            self.assertEqual(regras.count(INICIO), 1, caminho)
+            self.assertEqual(regras.count(instalar.MARCA_FIM.encode()), 1, caminho)
 
     def test_ajustes_que_perderiam_dados_nao_sao_regravados(self):
         for conteudo in (b'{"model": "a", "model": "b"}', b'{"x": 1e400}', b'{"x": NaN}'):
@@ -90,6 +92,26 @@ class TesteInstalar(unittest.TestCase):
         regras = self.ler("CLAUDE.md")
         self.assertTrue(regras.startswith(b"# Meu projeto\n\n" + INICIO))
         self.assertEqual(regras.count(INICIO), 1)
+
+    def test_agents_md_do_usuario_e_preservado(self):
+        original = b"\xef\xbb\xbf# Meu projeto\r\n\r\nUse tabs.\r\n"
+        self.escrever("AGENTS.md", original)
+        self.assertEqual(self.rodar()[0], 0)
+        antes = self.retrato()
+        self.rodar()
+        self.assertEqual(self.retrato(), antes)
+        texto = self.ler("AGENTS.md")
+        self.assertTrue(texto.startswith(original + b"\r\n" + INICIO))
+        self.assertEqual(texto.count(INICIO), 1)
+        self.assertEqual(texto.count(b"\n"), texto.count(b"\r\n"))
+
+    def test_agents_md_que_nao_da_para_ler_fica_intacto(self):
+        original = "# Meu projeto\r\n".encode("utf-16")
+        self.escrever("AGENTS.md", original)
+        codigo, saida = self.rodar()
+        self.assertEqual(codigo, 0)
+        self.assertEqual(self.ler("AGENTS.md"), original)
+        self.assertRegex(saida, r"conflito +AGENTS\.md")
 
     def test_claude_md_com_bom_e_crlf(self):
         original = b"\xef\xbb\xbf# Meu projeto\r\n"

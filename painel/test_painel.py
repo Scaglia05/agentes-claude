@@ -233,6 +233,39 @@ class TesteLogicaDaPagina(unittest.TestCase):
         aprovacao = self.equipe([{"titulo": "Ideia", "etapa": "aprovacao"}], [])["orquestrador"]
         self.assertEqual((aprovacao["estado"], aprovacao["tarefa"]), ("aguardando", "Aprovar a ficha: Ideia"))
 
+    def test_registro_manual_aparece_e_encerra_no_painel(self):
+        comando = Path(__file__).resolve().parent.parent / "ferramentas" / "registro.py"
+        with tempfile.TemporaryDirectory() as raiz:
+            planos = Path(raiz)
+
+            def registrar(*argumentos):
+                return subprocess.run(
+                    [sys.executable, "-B", str(comando), *argumentos, "--arquivo", str(planos / "log.jsonl")],
+                    capture_output=True, timeout=30).returncode
+
+            def revisor():
+                eventos = json.dumps(ler_dados(planos)["eventos"])
+                # O registro usa a hora real, então aqui o "agora" também precisa ser o real.
+                return self.rodar(f"estadoDaEquipe([], {eventos}, Date.now()).revisor")
+
+            # Duas voltas: o mesmo id precisa abrir de novo depois de fechado.
+            for tarefa in ("Primeira", "Segunda"):
+                with self.subTest(tarefa=tarefa):
+                    self.assertEqual(registrar("inicio", "revisor", "--descricao", tarefa), 0)
+                    self.assertEqual((revisor()["estado"], revisor()["tarefa"]), ("trabalhando", tarefa))
+                    self.assertEqual(registrar("fim", "revisor"), 0)
+                    self.assertEqual(revisor()["estado"], "livre")
+
+            antes = (planos / "log.jsonl").read_bytes()
+            # Caso de borda: apelido ou nome errado não pode sujar o log.
+            self.assertEqual(registrar("inicio", "Lupa"), 2)
+            self.assertEqual((planos / "log.jsonl").read_bytes(), antes)
+
+    def test_registro_manual_conhece_o_mesmo_time(self):
+        texto = (Path(__file__).resolve().parent.parent / "ferramentas" / "registro.py").read_text(encoding="utf-8")
+        nomes = re.search(r"^AGENTES = \(([^)]*)\)", texto, re.MULTILINE).group(1)
+        self.assertEqual(sorted(re.findall(r'"(\w+)"', nomes)), TIME)
+
     def test_descricao_longa_e_cortada_no_balao_e_inteira_na_faixa(self):
         longa = "x" * 500
         self.assertEqual(self.equipe([], self.inicio("revisor", descricao=longa))["revisor"]["tarefa"], longa)
