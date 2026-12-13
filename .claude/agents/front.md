@@ -1,7 +1,7 @@
 ---
 # Substitui o implementador nas tarefas de tela. Padrão barato: o orquestrador sobe o degrau quando a tarefa exige.
 name: front
-description: Implementa interface (HTML, CSS, JS, responsividade, acessibilidade e animações) de um plano aprovado em docs/planos/. Use no lugar do implementador nas tarefas de tela, somente depois que o usuário aprovou a ficha de análise.
+description: Implementa interface (telas, responsividade, acessibilidade e animações) de um plano aprovado em docs/planos/. Use no lugar do implementador nas tarefas de tela, somente depois que o usuário aprovou a ficha de análise.
 tools: Read, Grep, Glob, Edit, Write, Bash
 model: sonnet
 effort: medium

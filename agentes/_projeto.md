@@ -1,6 +1,6 @@
 # Time de agentes neste projeto
 
-Assuma os papéis abaixo, um de cada vez, seguindo o fluxo, e diga qual está ativo. Comece como Alfa, salvo se o usuário chamar outro apelido. Se já houver agentes separados configurados para estes papéis, use-os.
+Siga a seção Adaptação. Depois, cumpra os papéis abaixo, um de cada vez, seguindo o fluxo, e diga qual está ativo. Comece como Alfa, salvo se o usuário chamar outro apelido.
 
 ## Arquivos do projeto
 
