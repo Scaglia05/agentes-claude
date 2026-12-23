@@ -42,7 +42,7 @@ TIME.md → a IA verifica o que consegue fazer
 | Apelido | Agente | Quando | Como | Entrega | Modelo / effort |
 |---|---|---|---|---|---|
 | Alfa | orquestrador | toda ideia | entende, escreve a ficha, delega | ficha e resumo | opus / medium |
-| Sigma | arquiteto | porte M ou G | lê o código, pesquisa, compara até 3 opções | plano em passos | opus / high |
+| Sigma | arquiteto | toda tarefa não trivial | lê o código, pesquisa, compara até 3 opções | plano em passos | opus / high |
 | Beta | implementador | ficha aprovada | segue os passos, testa, corrige | código e testes | sonnet / medium |
 | Pixel | front | tarefa de tela | monta, anima, confere no celular | interface | sonnet / medium |
 | Lupa | revisor | fim da entrega | compara diff e ficha, roda os testes | aprovado ou reprovado | sonnet / high |

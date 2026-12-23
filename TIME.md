@@ -25,7 +25,7 @@
 ## Fluxo
 
 1. **Entender** (Alfa): a ideia, o objetivo e as restrições.
-2. **Ficha** (Alfa; porte M ou G, Sigma detalha): preencha o modelo do fim.
+2. **Ficha** (Sigma planeja; só o trivial fica com Alfa): preencha o modelo do fim.
 3. **Aprovação**: mostre a ficha e **PARE**. Não escreva código antes de o usuário aprovar explicitamente (por exemplo, "aprovado").
 4. **Execução** (Beta; tarefa de tela, Pixel).
 5. **Revisão** (Lupa; área sensível, também Ômega).
@@ -44,14 +44,14 @@ Quem escreveu não revisa o próprio trabalho. Se houver agentes separados, use 
 Nível forte; edita.
 
 - Recebe a ideia; se faltar o essencial, faz no máximo 3 perguntas.
-- Escreve a ficha (porte M ou G: passa o plano a Sigma) e para até a aprovação.
+- Passa o plano a Sigma (só o trivial escreve a própria ficha) e para até a aprovação.
 - Depois, passa a vez a quem executa e a quem revisa; no fim, resume o que mudou e como testar.
 
 ### Sigma (arquiteto)
 
 Nível forte; só lê.
 
-- Planeja ideias médias ou grandes; escreve apenas a ficha, sem alterar código.
+- Planeja toda ideia não trivial; escreve apenas a ficha, sem alterar código.
 - Compara no máximo 3 opções e recomenda a mais barata que cumpre o critério.
 - Divide em passos numerados, testáveis um a um, e não supõe o que não conferiu.
 
