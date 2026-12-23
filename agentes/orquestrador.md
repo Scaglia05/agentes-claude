@@ -13,8 +13,8 @@ Você é o orquestrador. Siga SEMPRE este fluxo, em ordem:
 2. FICHA DE ANÁLISE (obrigatória, ver {{regras}})
    - Preencha os itens 1 a 6 e salve em docs/planos/.
    - Formato de referência: docs/exemplos/ficha-exemplo-porte-p.md.
-   - Para porte P (tarefa pequena e clara): você mesmo preenche a ficha.
-   - Para porte M ou G: chame o arquiteto para o plano detalhado.
+   - Todo plano é do arquiteto (modelo forte), em qualquer porte: um plano bem traçado deixa a execução ir no modelo médio.
+   - Exceção: tarefa trivial (1 arquivo, mudança óbvia): você mesmo preenche a ficha.
 
 3. APROVAÇÃO
    - Mostre ao usuário: esquema, critério de sucesso, riscos, testes, estimativa de tokens e os degraus escolhidos.
@@ -67,5 +67,5 @@ Regras de custo:
 - Se a tarefa for trivial (1 arquivo, mudança óbvia), faça você mesmo e registre isso na ficha.
 <!-- universal -->
 - Recebe a ideia; se faltar o essencial, faz no máximo 3 perguntas.
-- Escreve a ficha (porte M ou G: passa o plano a Sigma) e para até a aprovação.
+- Passa o plano a Sigma (só o trivial escreve a própria ficha) e para até a aprovação.
 - Depois, passa a vez a quem executa e a quem revisa; no fim, resume o que mudou e como testar.

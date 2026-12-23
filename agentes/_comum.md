@@ -19,7 +19,7 @@
 ## Fluxo
 
 1. **Entender** (Alfa): a ideia, o objetivo e as restrições.
-2. **Ficha** (Alfa; porte M ou G, Sigma detalha): preencha o modelo do fim.
+2. **Ficha** (Sigma planeja; só o trivial fica com Alfa): preencha o modelo do fim.
 3. **Aprovação**: mostre a ficha e **PARE**. Não escreva código antes de o usuário aprovar explicitamente (por exemplo, "aprovado").
 4. **Execução** (Beta; tarefa de tela, Pixel).
 5. **Revisão** (Lupa; área sensível, também Ômega).
